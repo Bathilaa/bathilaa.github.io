@@ -42,6 +42,10 @@ h1 span{color:var(--purple)}
 .project-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:20px}
 .project{grid-column:span 2;background:var(--lavender-light);border-radius:28px;padding:44px;display:flex;flex-direction:column;gap:14px}
 .project.wide{grid-column:span 3}
+.project.feature{grid-column:span 6}
+.project-links{display:flex;flex-wrap:wrap;gap:20px;font-size:15px;font-weight:600}
+.project-links a{color:var(--purple);text-decoration:none}
+.project-links a:hover{text-decoration:underline}
 .project-context{font-size:14px;font-weight:600;color:var(--purple)}
 .project h3{font-size:30px;line-height:1.12;font-weight:700;letter-spacing:-.02em}
 .project-copy{margin-top:8px;font-size:17px;line-height:1.55;color:var(--muted)}
@@ -76,7 +80,7 @@ h1 span{color:var(--purple)}
   h1{font-size:68px}
   .project-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .project,.project.wide{grid-column:span 1;padding:36px}
-  .project.wide:last-child{grid-column:span 2}
+  .project.wide:last-child,.project.feature{grid-column:span 2}
   .project h3{font-size:26px}
 }
 
@@ -92,7 +96,7 @@ h1 span{color:var(--purple)}
   .section,.about{padding-top:72px}
   .section-title{font-size:40px;margin-bottom:28px}
   .project-grid{grid-template-columns:1fr;gap:14px}
-  .project,.project.wide,.project.wide:last-child{grid-column:auto;padding:28px;border-radius:22px}
+  .project,.project.wide,.project.wide:last-child,.project.feature{grid-column:auto;padding:28px;border-radius:22px}
   .project h3{font-size:24px}
   .project-copy{font-size:16px}
   .about{grid-template-columns:1fr;gap:56px}
