@@ -15,7 +15,7 @@ let b,flat;
     await p.goto(base+url);if(url[1]!=='p')await p.waitForTimeout(300);return p};
   const ready=p=>p.waitForSelector('.ready',{timeout:30000});
   /* a click on empty sky hurries the opening along */
-  const formed=async(p,n=5)=>{await p.mouse.click(100,640);await p.waitForFunction(n=>[...document.querySelectorAll('.lab')].filter(l=>l.style.opacity==='').length>=n,n,{timeout:15000})};
+  const formed=async p=>{await p.mouse.click(100,640);await p.waitForFunction(()=>[...document.querySelectorAll('.lab')].filter(l=>l.style.opacity==='').length>=5,null,{timeout:15000})};
   const wide=p=>p.evaluate(()=>Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth);
 
   for(const u of PAGES)await test('page '+u+' loads clean, fits 320px, has working links',async()=>{
@@ -54,9 +54,9 @@ let b,flat;
     assert.equal(await p.textContent('nav a.on'),'Projects');await p.mouse.down();await p.mouse.up();await p.waitForTimeout(600);assert(await p.isVisible('#projects'));await p.context().close()});
 
   await test('scrolling visits every planet in order, one at a time, and back',async()=>{
-    const p=await open('/');await ready(p);await formed(p,6);await p.mouse.move(300,650);const at=()=>p.evaluate(()=>location.hash.slice(1)),gap=()=>p.waitForTimeout(750);
-    /* a trackpad swipe: it speeds up, then coasts for over a second */
-    const swipe=(d,x)=>p.evaluate(async([d,x])=>{const el=document.elementFromPoint(x,380);for(let i=0,v=2;i<80;i++){v=i<6?v*2:v*.95;el.dispatchEvent(new WheelEvent('wheel',{deltaY:d*v,bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,16))}},[d,x]);
+    const p=await open('/');await ready(p);await p.mouse.move(300,650);const at=()=>p.evaluate(()=>location.hash.slice(1)),gap=()=>p.waitForTimeout(750);
+    /* a trackpad swipe: it speeds up, then coasts for over a second. Times are set by hand, as real ones come from the trackpad even when the page is busy */
+    const swipe=(d,x)=>p.evaluate(async([d,x])=>{const el=document.elementFromPoint(x,380),t=performance.now();for(let i=0,v=2;i<80;i++){v=i<6?v*2:v*.95;const e=new WheelEvent('wheel',{deltaY:d*v,bubbles:true,cancelable:true});Object.defineProperty(e,'timeStamp',{value:t+i*16});el.dispatchEvent(e);await new Promise(r=>setTimeout(r,16))}},[d,x]);
     await swipe(1,300);assert.equal(await at(),IDS[0]);await gap();
     for(const id of IDS.slice(1)){await p.mouse.wheel(0,100);await gap();assert.equal(await at(),id)}
     await p.mouse.wheel(0,100);await gap();assert.equal(await at(),'contact');
