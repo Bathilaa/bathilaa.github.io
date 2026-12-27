@@ -14,6 +14,8 @@ let b,flat;
     p.on('pageerror',e=>p.bad.push(e.message));p.on('console',m=>m.type()==='error'&&p.bad.push(m.text()));p.on('request',q=>{if(!q.url().startsWith(base)&&!q.url().startsWith('data:'))p.bad.push('off-site '+q.url())});
     await p.goto(base+url);if(url[1]!=='p')await p.waitForTimeout(300);return p};
   const ready=p=>p.waitForSelector('.ready',{timeout:30000});
+  /* a click on empty sky hurries the opening along */
+  const formed=async(p,n=5)=>{await p.mouse.click(100,640);await p.waitForFunction(n=>[...document.querySelectorAll('.lab')].filter(l=>l.style.opacity==='').length>=n,n,{timeout:15000})};
   const wide=p=>p.evaluate(()=>Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth);
 
   for(const u of PAGES)await test('page '+u+' loads clean, fits 320px, has working links',async()=>{
@@ -52,7 +54,7 @@ let b,flat;
     assert.equal(await p.textContent('nav a.on'),'Projects');await p.mouse.down();await p.mouse.up();await p.waitForTimeout(600);assert(await p.isVisible('#projects'));await p.context().close()});
 
   await test('scrolling visits every planet in order, one at a time, and back',async()=>{
-    const p=await open('/');await ready(p);await p.mouse.move(300,650);const at=()=>p.evaluate(()=>location.hash.slice(1)),gap=()=>p.waitForTimeout(750);
+    const p=await open('/');await ready(p);await formed(p,6);await p.mouse.move(300,650);const at=()=>p.evaluate(()=>location.hash.slice(1)),gap=()=>p.waitForTimeout(750);
     /* a trackpad swipe: it speeds up, then coasts for over a second */
     const swipe=(d,x)=>p.evaluate(async([d,x])=>{const el=document.elementFromPoint(x,380);for(let i=0,v=2;i<80;i++){v=i<6?v*2:v*.95;el.dispatchEvent(new WheelEvent('wheel',{deltaY:d*v,bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,16))}},[d,x]);
     await swipe(1,300);assert.equal(await at(),IDS[0]);await gap();
@@ -126,12 +128,17 @@ let b,flat;
     const p=await open('/',{viewport:{width:1280,height:760}});await ready(p);await p.addStyleTag({content:'html{font-size:200%}'});
     for(const id of IDS){await p.evaluate(i=>location.hash=i,id);await p.waitForTimeout(450);const r=await p.evaluate(()=>{const c=document.querySelector('#close').getBoundingClientRect(),s=document.querySelector('.show .scroll');return[document.elementFromPoint(c.x+22,c.y+22)?.closest('#close')!=null,s.clientHeight>80,innerWidth-document.querySelector('nav').getBoundingClientRect().right>=0]});assert.deepEqual(r,[true,true,true],id+r)}await p.context().close()});
 
-  await test('the opening: names appear by themselves, a press ends it early, and nobody waits for it with reduced motion',async()=>{
-    const names=p=>p.evaluate(()=>[...document.querySelectorAll('.lab')].filter(l=>l.style.opacity!=='0').length);
-    let p=await open('/');await ready(p);assert(await names(p)<4,'planets should still be forming');await p.waitForFunction(()=>[...document.querySelectorAll('.lab')].filter(l=>l.style.opacity!=='0').length>=6,null,{timeout:25000});await p.close();
-    p=await open('/');await ready(p);await p.mouse.move(100,500);await p.mouse.down();await p.mouse.up();await p.waitForTimeout(400);assert(await names(p)>=5,'a press should finish it');await p.close();
+  await test('the opening: planets form one at a time from the inside out, a click hurries it, and nobody waits for it with reduced motion',async()=>{
+    const names=p=>p.evaluate(()=>[...document.querySelectorAll('.lab')].filter(l=>l.style.opacity==='').length);
+    let p=await open('/');await ready(p);assert.equal(await names(p),0,'nothing has formed yet');
+    const order=await p.evaluate(()=>new Promise(done=>{const seen=[];(function look(){document.querySelectorAll('.lab').forEach(l=>{if(l.style.opacity===''&&!seen.includes(l.textContent))seen.push(l.textContent)});seen.length>6?done(seen):requestAnimationFrame(look)})()}));
+    assert.deepEqual(order.filter(x=>x!=='Tool belt'),['About','Projects','Research','People','Organisations','Contact']);assert.deepEqual(p.bad,[]);await p.close();
+    p=await open('/');await ready(p);await formed(p);await p.close();
     p=await open('/',{reducedMotion:'reduce'});assert(!await p.isVisible('#birth'));await ready(p);await p.waitForTimeout(300);assert(await names(p)>=5);await p.close();
   });
+  await test('asteroids: most are crumbs and only a few are big',async()=>{
+    const p=await open('/');await ready(p);const r=await p.evaluate(()=>{const{m}=bodies(new THREE.Scene()).rocks(4200,7,.4,.07,1,()=>new THREE.Color()),a=m.instanceMatrix.array,z=[];for(let i=0;i<a.length;i+=16)z.push(Math.cbrt(Math.hypot(a[i],a[i+1],a[i+2])*Math.hypot(a[i+4],a[i+5],a[i+6])*Math.hypot(a[i+8],a[i+9],a[i+10])));return[1.5,3,8].map(k=>z.filter(x=>x>k).length/z.length)});
+    console.log('     bigger than 1.5, 3 and 8 crumbs: '+r.map(x=>(x*100).toFixed(1)+'%').join(', '));assert(r[0]<.5&&r[1]<.12&&r[2]<.02&&r[2]>0);await p.context().close()});
   await test('quick clicking and resizing leave one open panel',async()=>{
     const p=await open('/');await ready(p);for(const id of[...IDS,...IDS])await p.evaluate(i=>location.hash=i,id);await p.setViewportSize({width:800,height:900});await p.waitForTimeout(900);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.sec')].filter(s=>s.checkVisibility()).map(s=>s.id).join()),'contact');
