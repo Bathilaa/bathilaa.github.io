@@ -1,5 +1,5 @@
 /* The interactive sky: a small solar system that works as the menu.
-   Planet order everywhere: 0 Projects, 1 About, 2 Writing, 3 Travel, 4 People, 5 Contact (Voyager 1), 6 Research. 7 is the Tool belt.
+   Planet order everywhere: 0 About, 1 Projects, 2 Research, 3 People, 4 Contact (Voyager 1). 5 is the Tool belt.
    startSky returns {open(i), light(i), pause(on)}. It throws if WebGL is missing, and the page then stays a normal scrolling page. */
 function startSky({canvas:cv,box,labs,colors,tints,onOpen,onLight}){
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=h=>new THREE.Color(h);
@@ -24,8 +24,6 @@ vec3 surf(vec3 p){
   vec3 q=p-normalize(vec3(.62,-.28,.73));q.y*=1.9;float g=length(q);k=mix(k,d,smoothstep(.34,.2,g)*.9);return k;}
  if(kind<1.5){float e=fbm(p*1.7+9.);vec3 k=mix(a,b,smoothstep(.3,.5,e));k=mix(k,c,smoothstep(.505,.53,e));k=mix(k,d*.62,smoothstep(.6,.72,e));
   k=mix(k,vec3(.96),smoothstep(.8,.9,abs(p.y)+n*.12));float cl=fbm(vec3(p.x*2.,p.y*4.5,p.z*2.)+vec3(t*.03,4.,1.));return mix(k,vec3(1.),smoothstep(.54,.68,cl)*.88);}
- if(kind<2.5){float y=p.y*9.+n*1.1;float s=.5+.5*sin(y);vec3 k=mix(a,b,s);return mix(k,c,smoothstep(.55,.9,.5+.5*sin(y*.43+1.))*.7);}
- if(kind<3.5){float e=fbm(p*2.4+n);vec3 k=mix(a,b,smoothstep(.42,.47,e));k=mix(k,c,smoothstep(.55,.62,e));k=mix(k,d,smoothstep(.68,.74,e));return mix(k,vec3(1.,.98,.94),smoothstep(.84,.88,abs(p.y)+n*.1));}
  if(kind<4.5){float r=1.-abs(2.*fbm(p*2.3)-1.);vec3 k=mix(a,b,smoothstep(.55,.95,r));k=mix(k,c,smoothstep(.52,.7,fbm(p*4.+20.))*.7);return k;}
  return mix(a,b,n);}
 void main(){
@@ -41,24 +39,20 @@ void main(){
  lit=lit*(1.+hot*.12)*(1.-dim*.62)+mix(mix(b,c,.6),vec3(1.),.35)*hot*pow(1.-nv,2.)*.75;
  gl_FragColor=vec4(pow(lit,vec3(1./1.12)),1.);}`;
 const HOT=['#7a1f3d','#e8613c','#ffc27a','#5a1036'];
-const PAL=[['#0f5c56','#3fb98a','#dcf5ac','#0c4650'],['#123a86','#2f86c9','#7cc48c','#d8c48a'],['#8f7fd6','#e8dcff','#ffd9c2','#ffffff'],['#1c6f86','#f0c48f','#e07f62','#8c4668'],['#a8386b','#ff8f9d','#ffd3b8','#ffffff'],['#9cc9ea','#ffffff','#d8f0ff','#ffffff'],HOT];
-const RAD=[.86,.74,.68,.7,.62,.62,.84],ORB=[5.1,9.9,9.9,12.8,12.8,12.8,5.1],SPD=[.065,.045,.045,.035,.035,.035,.065],A0=[5.75,1.75,4.89,2.25,4.42,6.72,2.61],BELT=7.5;
+const PAL=[['#123a86','#2f86c9','#7cc48c','#d8c48a'],['#0f5c56','#3fb98a','#dcf5ac','#0c4650'],HOT,['#a8386b','#ff8f9d','#ffd3b8','#ffffff'],['#9cc9ea','#ffffff','#d8f0ff','#ffffff']],KIND=[1,.4,0,4,5];
+const RAD=[.86,.86,.86,.68,.62],ORB=[5.1,9.9,9.9,12.8,12.8],SPD=[.065,.045,.045,.035,.035],A0=[5.75,1.75,4.6,3.2,6.72],BELT=7.5,TOOLS=5;
 const ball=new THREE.SphereGeometry(1,96,64),mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);p.add(o);return o};
-const pal=i=>{const o={kind:{value:i===6?0:i||.4},t:{value:0},hot:{value:0},dim:{value:0},L:{value:V(1)}};['a','b','c','d'].forEach((k,j)=>o[k]={value:C(PAL[i][j])});return o};
+const pal=i=>{const o={kind:{value:KIND[i]},t:{value:0},hot:{value:0},dim:{value:0},L:{value:V(1)}};['a','b','c','d'].forEach((k,j)=>o[k]={value:C(PAL[i][j])});return o};
 const P=RAD.map((r,i)=>{const g=new THREE.Group();scene.add(g);const u=pal(i),m=mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),g);
-  m.rotation.z=[.35,.4,.1,.3,-.2,0,.12][i];m.userData.i=i;return{g,m,u,a:A0[i]||0,w:0,r,s:1,h:0,hv:0}});
+  m.rotation.z=[.4,.35,.12,-.2,0][i];m.userData.i=i;return{g,m,u,a:A0[i],w:0,r,s:1,h:0,hv:0,y:0}});
 /* WASP-121 b is stretched towards its star */
-P[6].m.scale.set(1.1,1,1);
-/* rings set like lines of text */
-const ring=mesh(new THREE.RingGeometry(1.35,2.35,160,1),new THREE.ShaderMaterial({transparent:true,side:2,depthWrite:false,uniforms:{dim:P[2].u.dim},vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:NOISE+'uniform float dim;varying vec2 q;void main(){float r=(length(q)-1.35),e=smoothstep(0.,.03,r)*smoothstep(1.,.96,r);float k=.35+.65*ns(vec3(r*26.,1.,2.));float gap=smoothstep(.0,.02,abs(r-.62)-.045);gl_FragColor=vec4(mix(vec3(.72,.62,.98),vec3(1.,.88,.8),ns(vec3(r*9.,4.,1.))),e*k*gap*.88*(1.-dim*.6));}'}),P[2].g);
-ring.rotation.set(-1.22,.32,0);
-/* moons: one for travel, four for the people */
-const moons=[];[[3,1.75,.2,'#ffe3bd'],[4,1.6,.15,'#ffe0c9'],[4,2,.19,'#c9b8ff'],[4,2.45,.14,'#9fe0d8'],[4,2.8,.17,'#ffb0c4']].forEach(([p,d,r,c],j)=>{const u=pal(4);u.a.value=C(c).multiplyScalar(.7);u.b.value=C(c);u.c.value=C('#ffffff');moons.push({m:mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),P[p].g),p,d,r,u,o:j*1.9})});
+P[2].m.scale.set(1.1,1,1);
+/* moons: one for each of the four people */
+const moons=[];[[1.6,.15,'#ffe0c9'],[2,.19,'#c9b8ff'],[2.45,.14,'#9fe0d8'],[2.8,.17,'#ffb0c4']].forEach(([d,r,c],j)=>{const u=pal(3);u.a.value=C(c).multiplyScalar(.7);u.b.value=C(c);u.c.value=C('#ffffff');moons.push({m:mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),P[3].g),d,r,u,o:j*1.9})});
 const gc=document.createElement('canvas');gc.width=gc.height=256;{const x=gc.getContext('2d'),g=x.createRadialGradient(128,128,20,128,128,128);g.addColorStop(0,'rgba(255,190,120,.75)');g.addColorStop(.35,'rgba(255,150,110,.2)');g.addColorStop(1,'rgba(255,140,120,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}
 const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));glow.scale.setScalar(4.6);
 scene.add(new THREE.AmbientLight('#a79cff',.25));const key=new THREE.DirectionalLight('#ffffff',.9);key.position.set(-5,8,7);scene.add(key);
-const{model:sat,materials:satMats}=voyager(gl,glow.material.map);P[5].g.add(sat);P[5].m.visible=false;
+const{model:sat,materials:satMats}=voyager(gl,glow.material.map);P[4].g.add(sat);P[4].m.visible=false;
 /* the star */
 const sun=new THREE.Group();scene.add(sun);const sm=new THREE.ShaderMaterial({uniforms:{t:{value:0},dim:{value:0}},vertexShader:VS,fragmentShader:NOISE+'varying vec3 O,N,W;uniform float t,dim;void main(){float n=fbm(O*3.4+vec3(0.,t*.12,0.)),g=fbm(O*8.+n*2.);float nv=max(dot(normalize(N),normalize(cameraPosition-W)),0.);vec3 k=mix(vec3(1.,.52,.22),vec3(1.,.8,.48),smoothstep(.3,.62,n));k=mix(k,vec3(1.,.95,.8),smoothstep(.45,.75,g)*.7);k=mix(vec3(1.,.48,.32),k,smoothstep(0.,.55,nv));gl_FragColor=vec4(k*(1.-dim*.5),1.);}'});
 mesh(ball,sm,sun);sun.add(glow);
@@ -85,6 +79,8 @@ const beltAt=(a,o)=>o.set(Math.cos(a-belt.rotation.y)*BELT,0,Math.sin(a-belt.rot
 /* camera on critically damped springs: px py pz lx ly lz ox oy */
 const now=new Float64Array(8),vel=new Float64Array(8),to=new Float64Array(8);
 let sunR=2.25,az=.5,el=.56,vaz=0,W=1,H=1,asp=1,small=false,time=0,flow=1;
+/* how much of its arrival spin each one still has to turn, in radians */
+const turn=[0,0,0,0,0,0];
 let hov=-1,beltHot=0,dimB=0,held=-1,down=null;
 const up=V(0,1,0),tmp=V(),tp=V();
 function target(){
@@ -92,11 +88,11 @@ function target(){
   if(cur<0){const e=small?Math.min(1.35,el+.45):el,hr=Math.max(20,W*.05)+(W<=760?276:W<1100?320:390),fit=Math.max(17/(T*asp)*(small?1:(W<1100?.95:.83)*W/(W-hr)),12/T);
     p.set(Math.sin(az)*Math.cos(e),Math.sin(e),Math.cos(az)*Math.cos(e)).multiplyScalar(fit);
     ox=small?0:hr/2/W;oy=small?.17:.03;
-  }else if(cur===7){const d=8.6/(T*asp)*(small?1:1.9);p.set(Math.sin(az)*.62,.78,Math.cos(az)*.62).multiplyScalar(d);ox=small?0:-.24;oy=small?-.24:0;
-  }else{const q=P[cur];l.copy(q.g.position);const r=q.r*q.s*(cur===5?2.3:cur===2||cur===4?1.45:1);
+  }else if(cur===TOOLS){const d=8.6/(T*asp)*(small?1:1.9);p.set(Math.sin(az)*.62,.78,Math.cos(az)*.62).multiplyScalar(d);ox=small?0:-.24;oy=small?-.24:0;
+  }else{const q=P[cur];l.copy(q.g.position);const r=q.r*q.s*(cur===4?2.3:cur===3?1.45:1);
     const s=l.clone().negate().normalize(),side=V().crossVectors(up,s).normalize();
     p.copy(s).multiplyScalar(.5).addScaledVector(side,.8).addScaledVector(up,.28).normalize().multiplyScalar(r*(small?9.5:6.6)).add(l);
-    ox=small?0:cur===5?-.27:-.24;oy=small?-.24:0}
+    ox=small?0:cur===4?-.27:-.24;oy=small?-.24:0}
   to.set([p.x,p.y,p.z,l.x,l.y,l.z,ox,oy]);
 }
 function step(dt){const w=5.2;for(let n=Math.ceil(dt/.008),h=dt/n;n>0;n--)for(let i=0;i<8;i++){vel[i]+=((to[i]-now[i])*w*w-2*w*vel[i])*h;now[i]+=vel[i]*h}}
@@ -104,27 +100,28 @@ const snap=()=>{target();now.set(to);vel.fill(0)};
 function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;asp=W/H;small=W<=760&&H>=500;gl.setSize(W,H,false);cam.aspect=asp;place(0);snap()}
 function place(dt){
   const still=paused||calm.matches;flow+=((still||cur>=0?0:1)-flow)*Math.min(1,dt*4);
-  belt.rotation.y-=dt*.02*flow;orbits.visible=cur!==7;
+  for(let i=0;i<turn.length;i++)turn[i]*=Math.exp(-dt*1.7);
+  belt.rotation.y-=dt*(.02*flow+turn[TOOLS]*.35);orbits.visible=cur!==TOOLS;
   P.forEach((q,i)=>{
     if(held!==i){q.a+=(SPD[i]*flow*(hov===i&&cur<0?0:1)+q.w)*dt;q.w*=Math.exp(-dt*1.1)}
     /* a quick spring, so the planet pops up and settles */
     const on=hov===i&&cur<0?1:0;if(calm.matches){q.h=on;q.hv=0}else for(let n=0;n<4;n++){q.hv+=((on-q.h)*260-q.hv*21)*dt/4;q.h+=q.hv*dt/4}
     const k=Math.max(0,Math.min(1,q.h)),dm=q.u.dim;q.u.hot.value=k;dm.value+=((hov>=0&&cur<0&&!on?1:0)-dm.value)*(1-Math.exp(-dt*9));
     q.s=(small?1.5:1.15)*(1+q.h*.36);
-    q.g.position.set(Math.cos(q.a)*ORB[i],0,Math.sin(q.a)*ORB[i]);q.g.scale.setScalar(q.r*q.s);q.g.visible=cur<0||cur===i||cur!==7&&!small;
-    const o=rings[i];o.visible=k>.01&&cur<0;o.material.opacity=k*.95;o.position.copy(q.g.position);o.scale.setScalar(q.r*q.s*2/.67*(i===2?2.3:i===5?1.9:1.2)*(.72+.28*q.h));
-    if(i===5){key.intensity=.9*(1-dm.value*.6)+k*.1;satMats.forEach(m=>m.envMapIntensity=m.userData.e*(1-dm.value*.6+k*.12))}
+    q.g.position.set(Math.cos(q.a)*ORB[i],0,Math.sin(q.a)*ORB[i]);q.g.scale.setScalar(q.r*q.s);q.g.visible=cur<0||cur===i||cur!==TOOLS&&!small;
+    const o=rings[i];o.visible=k>.01&&cur<0;o.material.opacity=k*.95;o.position.copy(q.g.position);o.scale.setScalar(q.r*q.s*2/.67*(i===4?1.9:1.2)*(.72+.28*q.h));
+    if(i===4){key.intensity=.9*(1-dm.value*.6)+k*.1;satMats.forEach(m=>m.envMapIntensity=m.userData.e*(1-dm.value*.6+k*.12))}
     q.u.t.value=time;q.u.L.value.copy(q.g.position).negate().setY(1);
-    if(i===6)q.m.rotation.y=-q.a;
-    else if(!still)q.m.rotation.y+=dt*[.06,.07,.06,.08,.07,.2][i];
+    if(!still)q.y+=dt*.07;
+    q.m.rotation.y=(i===2?-q.a:q.y)-turn[i];
   });
-  moons.forEach(o=>{const a=o.o+time*.5/o.d,u=P[o.p].u;o.m.position.set(Math.cos(a)*o.d,Math.sin(a+o.o)*.35,Math.sin(a)*o.d);o.m.scale.setScalar(o.r);o.u.dim.value=u.dim.value;o.u.hot.value=u.hot.value;o.u.L.value.copy(u.L.value)});
-  sunR+=((cur<0||cur===7?2.25:small?.01:1.2)-sunR)*(1-Math.exp(-dt*5));sun.scale.setScalar(sunR);
-  sat.lookAt(cam.position);sat.rotateZ(-.5);sat.rotateY(-.95+Math.sin(time*.3)*.14);sat.rotateX(.1);
-  beltHot+=((hov===7&&cur<0?1:0)-beltHot)*(1-Math.exp(-dt*11));dimB+=((hov>=0&&hov!==7&&cur<0?1:0)-dimB)*(1-Math.exp(-dt*9));
+  moons.forEach(o=>{const a=o.o+time*.5/o.d,u=P[3].u;o.m.position.set(Math.cos(a)*o.d,Math.sin(a+o.o)*.35,Math.sin(a)*o.d);o.m.scale.setScalar(o.r);o.u.dim.value=u.dim.value;o.u.hot.value=u.hot.value;o.u.L.value.copy(u.L.value)});
+  sunR+=((cur<0||cur===TOOLS?2.25:small?.01:1.2)-sunR)*(1-Math.exp(-dt*5));sun.scale.setScalar(sunR);
+  sat.lookAt(cam.position);sat.rotateZ(-.5);sat.rotateY(-.95+Math.sin(time*.3)*.14-turn[4]/3);sat.rotateX(.1);
+  beltHot+=((hov===TOOLS&&cur<0?1:0)-beltHot)*(1-Math.exp(-dt*11));dimB+=((hov>=0&&hov!==TOOLS&&cur<0?1:0)-dimB)*(1-Math.exp(-dt*9));
   dust.color.setScalar(1+beltHot*.06);dust.opacity=.8+beltHot*.2-dimB*.5;grow.value=1+beltHot*1.5;belt.rotation.y-=dt*beltHot*.16*(still?0:1);
   sm.uniforms.t.value=time;sm.uniforms.dim.value=cur<0?Math.max(dimB,beltHot):0;glow.material.opacity=1-sm.uniforms.dim.value*.55;
-  orbits.children.forEach(l=>{const h=hov>=0&&hov<7&&cur<0&&ORB[hov]===l.userData.r;l.material.opacity+=((h?.7:hov>=0&&cur<0?.07:.15)-l.material.opacity)*(1-Math.exp(-dt*9))});
+  orbits.children.forEach(l=>{const h=hov>=0&&hov<TOOLS&&cur<0&&ORB[hov]===l.userData.r;l.material.opacity+=((h?.7:hov>=0&&cur<0?.07:.15)-l.material.opacity)*(1-Math.exp(-dt*9))});
 }
 const light=i=>{if(i===hov)return;hov=i;onLight(i)};
 cv.addEventListener('pointerleave',()=>light(-1));
@@ -138,18 +135,20 @@ const angAt=e=>{aim(e);return ray.ray.intersectPlane(plane,tmp)?Math.atan2(tmp.z
 cv.addEventListener('pointerdown',e=>{if(down||e.button)return;cv.setPointerCapture(e.pointerId);const i=hit(e);down={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:e.timeStamp,i,moved:false,v:0};vaz=0;
   if(cur<0&&i>=0){held=i;P[i].w=0;down.off=P[i].a-angAt(e)}
   /* fingers can't hover, so a planet lights up as soon as it's pressed */
-  if(cur<0&&e.pointerType==='touch')light(i>=0?i:onBelt(e)?7:-1);cv.classList.add('grab')});
+  if(cur<0&&e.pointerType==='touch')light(i>=0?i:onBelt(e)?TOOLS:-1);cv.classList.add('grab')});
 cv.addEventListener('pointermove',e=>{
-  if(!down){const h=hit(e),b=h<0&&onBelt(e);cv.classList.toggle('hot',cur<0&&(h>=0||b));if(e.pointerType!=='touch')light(cur<0?(b?7:h):-1);return}
+  if(!down){const h=hit(e),b=h<0&&onBelt(e);cv.classList.toggle('hot',cur<0&&(h>=0||b));if(e.pointerType!=='touch')light(cur<0?(b?TOOLS:h):-1);return}
   if(e.pointerId!==down.id)return;
   const dx=e.clientX-down.lx,dy=e.clientY-down.ly,dt=Math.max(.004,(e.timeStamp-down.t)/1000);
   if(!down.moved&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)return;
   down.moved=true;down.lx=e.clientX;down.ly=e.clientY;down.t=e.timeStamp;
   if(held>=0){const n=angAt(e)+down.off,q=P[held],da=Math.atan2(Math.sin(n-q.a),Math.cos(n-q.a));q.a+=da;down.v=down.v*.6+da/dt*.4}
-  else if(cur<0){az-=dx*.0055;el=Math.max(-.05,Math.min(1.5,el+dy*.004*(el<.1&&dy<0||el>1.35&&dy>0?.3:1)));down.v=-dx*.0055/dt;snap()}
+  else if(cur<0){az-=dx*.0055;
+    /* up and down is a scroll on a touch screen */
+    if(e.pointerType!=='touch')el=Math.max(-.05,Math.min(1.5,el+dy*.004*(el<.1&&dy<0||el>1.35&&dy>0?.3:1)));down.v=-dx*.0055/dt;snap()}
 });
 const lift=e=>{if(!down||e.pointerId!==down.id)return;const d=down,was=held,fresh=e.timeStamp-d.t<90&&!calm.matches;down=null;held=-1;cv.classList.remove('grab');if(e.pointerType==='touch')light(-1);
-  if(!d.moved){if(e.type==='pointerup')onOpen(d.i>=0?d.i:onBelt(e)?7:-1)}
+  if(!d.moved){if(e.type==='pointerup')onOpen(d.i>=0?d.i:onBelt(e)?TOOLS:-1)}
   else if(!fresh)return;
   else if(was>=0)P[was].w=Math.max(-7,Math.min(7,d.v));
   else if(cur<0)vaz=Math.max(-4,Math.min(4,d.v))};
@@ -166,11 +165,11 @@ function frame(ms){
   place(dt);target();if(calm.matches){now.set(to);vel.fill(0)}else step(dt);
   cam.position.set(now[0],now[1],now[2]);cam.lookAt(now[3],now[4],now[5]);
   cam.setViewOffset(W,H,-now[6]*W,-now[7]*H,W,H);cam.updateMatrixWorld();gl.render(scene,cam);
-  const put=[];if(cur<0)[...P,0].forEach((q,i)=>{if(q)tp.copy(q.g.position);else beltAt(0,tp);const z=tp.distanceTo(cam.position);tp.project(cam);const r=(q?q.r*(small?1.5:1.15)*(i===5?2.2:1.06):.3)/z/.315*H/2,b=labs[i];
+  const put=[];if(cur<0)[...P,0].forEach((q,i)=>{if(q)tp.copy(q.g.position);else beltAt(0,tp);const z=tp.distanceTo(cam.position);tp.project(cam);const r=(q?q.r*(small?1.5:1.15)*(i===4?2.2:1.06):.3)/z/.315*H/2,b=labs[i];
     const x=(tp.x+1)/2*W,y=Math.min(H-46,(1-tp.y)/2*H+r);const w=b.offsetWidth;b.style.translate=`${Math.round(Math.max(4,Math.min(W-w-4,x-w/2))*10)/10}px ${Math.round(y*10)/10}px`;
     /* two labels never sit on top of each other: the later one steps aside */
     const cx=x-w/2,clash=hov!==i&&put.some(o=>Math.abs(o.y-y)<26&&cx<o.x+o.w+4&&o.x<cx+w+4);b.style.opacity=clash?0:'';b.style.pointerEvents=clash?'none':'';if(!clash)put.push({x:cx,y,w})});
 }
 new ResizeObserver(size).observe(box);size();requestAnimationFrame(frame);
-return{open(i){cur=i;light(-1)},light,pause(on){paused=on}};
+return{open(i){if(i!==cur&&i>=0&&!paused&&!calm.matches)turn[i]=Math.PI*6;cur=i;light(-1)},light,pause(on){paused=on}};
 }

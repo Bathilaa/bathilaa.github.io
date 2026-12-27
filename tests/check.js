@@ -4,7 +4,7 @@ const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path
 const root=path.join(__dirname,'..'),types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg'};
 const file=u=>{let f=path.join(root,decodeURIComponent(u.split(/[?#]/)[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');return f};
 const server=http.createServer((q,s)=>{const f=file(q.url),ok=fs.existsSync(f);s.writeHead(ok?200:404,{'content-type':types[path.extname(ok?f:'.html').slice(1)]||'text/plain'});s.end(fs.readFileSync(ok?f:path.join(root,'404.html')))});
-const PAGES=['/','/projects/','/research/','/writing/','/travel/','/404.html'],IDS=['projects','research','tools','about','writing','travel','people','contact'];
+const PAGES=['/','/projects/','/research/','/404.html'],IDS=['about','projects','research','tools','people','contact'];
 const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes(only))return;try{await f();results.push(1);console.log('ok   '+n)}catch(e){results.push(0);console.log('FAIL '+n+'\n     '+String(e.message).split('\n').slice(0,6).join('\n     '))}};
 (async()=>{
   await new Promise(r=>server.listen(0,r));const base='http://localhost:'+server.address().port;
@@ -31,7 +31,7 @@ const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes
 
   await test('keyboard: open, Escape, focus comes back, closed panels are skipped',async()=>{
     const p=await open('/');await ready(p);await p.focus('nav a[href="#about"]');await p.keyboard.press('Enter');await p.waitForTimeout(500);
-    assert.equal(await p.evaluate(()=>document.activeElement.id),'about');await p.keyboard.press('ArrowRight');await p.waitForTimeout(400);assert(await p.isVisible('#writing'));
+    assert.equal(await p.evaluate(()=>document.activeElement.id),'about');await p.keyboard.press('ArrowRight');await p.waitForTimeout(400);assert(await p.isVisible('#projects'));
     await p.keyboard.press('Escape');await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>document.activeElement.hash),'#about');
     for(let i=0;i<14;i++){await p.keyboard.press('Tab');assert(!await p.evaluate(()=>!!document.activeElement.closest('.panel')),'tabbed into a closed panel')}await p.context().close()});
 
@@ -46,9 +46,27 @@ const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes
 
   await test('hovering a planet lights its name and menu item, and the other way round',async()=>{
     const p=await open('/');await ready(p);await p.waitForTimeout(800);
-    await p.hover('nav a[href="#travel"]');assert.equal(await p.textContent('.lab.on'),'Travel');
+    await p.hover('nav a[href="#people"]');assert.equal(await p.textContent('.lab.on'),'People');
     const q=await p.locator('.lab',{hasText:'Projects'}).boundingBox();await p.mouse.move(q.x+q.width/2,q.y-14,{steps:4});await p.waitForTimeout(300);
     assert.equal(await p.textContent('nav a.on'),'Projects');await p.mouse.down();await p.mouse.up();await p.waitForTimeout(600);assert(await p.isVisible('#projects'));await p.context().close()});
+
+  await test('scrolling visits every planet in order, one at a time, and back',async()=>{
+    const p=await open('/');await ready(p);await p.mouse.move(300,650);const at=()=>p.evaluate(()=>location.hash.slice(1)),gap=()=>p.waitForTimeout(750);
+    /* a trackpad swipe: it speeds up, then coasts for over a second */
+    const swipe=(d,x)=>p.evaluate(async([d,x])=>{const el=document.elementFromPoint(x,380);for(let i=0,v=2;i<80;i++){v=i<6?v*2:v*.95;el.dispatchEvent(new WheelEvent('wheel',{deltaY:d*v,bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,16))}},[d,x]);
+    await swipe(1,300);assert.equal(await at(),IDS[0]);await gap();
+    for(const id of IDS.slice(1)){await p.mouse.wheel(0,100);await gap();assert.equal(await at(),id)}
+    await p.mouse.wheel(0,100);await gap();assert.equal(await at(),'contact');
+    await swipe(-1,1000);assert.equal(await at(),'people');await gap();
+    for(const id of[...IDS.slice(0,4).reverse(),'']){await p.mouse.wheel(0,-100);await gap();assert.equal(await at(),id)}
+    assert.deepEqual(p.bad,[]);await p.context().close()});
+
+  await test('scrolling on a phone reads the panel first, then moves on',async()=>{
+    const p=await open('/',{viewport:{width:390,height:844},hasTouch:true,isMobile:true});await ready(p);const c=await p.context().newCDPSession(p),at=()=>p.evaluate(()=>location.hash.slice(1));
+    const swipe=async(x,y,dy)=>{const s=(type,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});await s('touchStart',y);for(let i=1;i<9;i++){await s('touchMove',y+dy*i/8);await p.waitForTimeout(16)}await s('touchEnd');await p.waitForTimeout(900)};
+    await swipe(200,330,-160);assert.equal(await at(),'about');await swipe(200,260,-120);assert.equal(await at(),'projects');
+    await swipe(200,700,-120);assert.equal(await at(),'projects');for(let i=0;i<8&&await at()==='projects';i++)await swipe(200,700,-200);assert.equal(await at(),'research');
+    await swipe(200,200,120);await swipe(200,200,120);await swipe(200,200,120);assert.equal(await at(),'');assert.deepEqual(p.bad,[]);await p.context().close()});
 
   await test('reduced motion: skills stand still and nothing is doubled',async()=>{
     const p=await open('/#tools',{reducedMotion:'reduce'});await ready(p);const r=await p.evaluate(()=>[getComputedStyle(document.querySelector('.row ul')).animationName,getComputedStyle(document.querySelector('.row ul+ul')).display]);assert.deepEqual(r,['none','none']);await p.context().close()});

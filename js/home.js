@@ -37,14 +37,44 @@ function close(){if(cur<0)return;history.pushState(null,'',location.pathname+loc
 addEventListener('hashchange',show);addEventListener('popstate',show);
 
 $('close').onclick=close;$('home').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();close()};
-$('more').onclick=()=>{const b=secs[cur].querySelector('.scroll');b.scrollBy({top:b.clientHeight*.75,behavior:calm.matches?'auto':'smooth'})};
+const read=d=>{const b=secs[cur].querySelector('.scroll');b.scrollBy({top:d*b.clientHeight*.75,behavior:calm.matches?'auto':'smooth'})};
+$('more').onclick=()=>read(1);
 $('pause').onclick=()=>{paused=!paused;sky?.pause(paused);site.classList.toggle('still',paused);$('pause').setAttribute('aria-label',paused?'Play the planets':'Pause the planets')};
 $('labels').onclick=e=>{const b=e.target.closest('.lab');if(b)open(+b.dataset.i)};
 addEventListener('pointerdown',()=>keys=false,true);
+
+/* one scroll, one stop: home, then each planet in menu order. A panel with more to read scrolls first. */
+function step(d){
+  const at=cur<0?-1:order.indexOf(secs[cur].id),to=at+d;
+  if(to<-1||to>=order.length)return;
+  if(to<0)close();else if(at<0)location.hash=order[to];else location.replace('#'+order[to]);
+}
+const more=d=>{if(cur<0)return false;const b=secs[cur].querySelector('.scroll');return d>0?b.scrollHeight-b.clientHeight-b.scrollTop>2:b.scrollTop>2};
+/* a trackpad keeps sending events after the fingers lift, so only a pause or a clear push counts as a new scroll */
+let fresh=true,sum=0,lastWheel=0,lastStep=-1e4,low=0;
+site.addEventListener('wheel',e=>{
+  if(e.ctrlKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+  const y=e.deltaY*(e.deltaMode?30:1),size=Math.abs(y),wait=e.timeStamp-lastStep<650,gap=e.timeStamp-lastWheel;
+  if(!wait&&(gap>400||gap>140&&size>=low||size>low*2+10)){fresh=true;sum=0}
+  low=wait?size:Math.min(low,size);lastWheel=e.timeStamp;
+  if(more(Math.sign(y))&&e.target.closest('.panel')){fresh=false;low=size;if(!e.target.closest('.scroll'))secs[cur].querySelector('.scroll').scrollTop+=y;return}
+  e.preventDefault();
+  if(!fresh)return;
+  sum+=y;
+  if(wait||Math.abs(sum)<20)return;
+  fresh=false;lastStep=e.timeStamp;step(Math.sign(sum));sum=0;
+},{passive:false});
+/* a swipe up or down does the same, unless it started on a planet, which it flings */
+let touch=null;
+site.addEventListener('touchstart',e=>{const t=e.touches[0],inPanel=e.target.closest('.panel');
+  touch=e.touches.length>1||e.target.closest('nav')||labs.some(b=>b.classList.contains('on')&&secs[b.dataset.i].id!=='tools')?null:{x:t.clientX,y:t.clientY,up:inPanel&&more(-1),down:inPanel&&more(1),text:e.target.closest('.scroll')}},{passive:true});
+site.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],y=touch.y-t.clientY,go=Math.abs(y)>50&&Math.abs(y)>1.5*Math.abs(t.clientX-touch.x),stay=y>0?touch.down:touch.up,text=touch.text;
+  touch=null;if(go&&!stay)step(Math.sign(y));else if(go&&!text)read(Math.sign(y))});
+
 addEventListener('keydown',e=>{keys=true;if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Escape')close();
-  const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,to=cur>=0&&d&&order[order.indexOf(secs[cur].id)+d];
-  if(to)location.replace('#'+to)});
+  const d={ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];
+  if(d&&!e.repeat&&(/Left|Right/.test(e.key)||!more(d))){e.preventDefault();step(d)}});
 
 /* one highlight for a planet, its name and its menu item, wherever the pointer is */
 const mark=i=>{labs.forEach((b,k)=>b.classList.toggle('on',k===i));links.forEach(a=>a.classList.toggle('on',i>=0&&a.hash.slice(1)===secs[i].id))};
