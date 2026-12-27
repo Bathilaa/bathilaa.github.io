@@ -205,8 +205,8 @@ html:not(.live) .top{background:linear-gradient(var(--bg) 62%,transparent)}
 .phone{--edge:44px;scroll-padding-top:0}
 .phone .top{background:none}
 .phone .top::before{content:"";position:absolute;z-index:-1;inset:0 0 -16px;background:linear-gradient(var(--bg) 62%,transparent)}
-.phone #first{display:flex;flex-direction:column;min-height:calc(100svh - 60px)}
-.phone #system{display:block;position:relative;flex:1;min-height:300px;margin-top:-8px}
+.phone #first{display:flex;flex-direction:column}
+.phone #system{display:block;position:relative;height:max(286px,min(90vw,100svh - 310px));margin-top:-8px}
 .phone #sky{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;opacity:0;transition:opacity 320ms ease}.phone .ready #sky{opacity:1}
 .phone #birth{display:block;position:absolute;left:50%;top:50%;width:min(86vw,100%);aspect-ratio:1;translate:-50% -50%;pointer-events:none;transition:opacity 420ms ease,scale 520ms cubic-bezier(.55,0,.8,.3)}.phone .ready #birth{opacity:0;scale:.12}
 .phone #labels{display:block}.phone .lab{font-size:.875rem}
@@ -244,10 +244,10 @@ html:not(.phone) .planet{display:none}
 .down .tag{right:44px;top:-14px;font-size:.9375rem}.down.held .tag{opacity:1}
 .down.held svg{scale:1.25}
 @media(max-height:499px){
-  .phone #first{flex-direction:row;align-items:center}.phone #system{align-self:stretch}.phone .hero{flex:0 0 46%}.phone .hero .go{padding:0 14px}
+  .phone #first{flex-direction:row;align-items:center}.phone #system{flex:1;height:calc(100svh - 60px)}.phone .hero{flex:0 0 46%}.phone .hero .go{padding:0 14px}
   .phone .pics li{flex-basis:300px}html.phone .ph{padding-top:230px}.planet{width:240px}.phone #contact .planet{width:190px;right:40px}
 }
-@media(max-height:600px) and (min-height:500px){html.phone .ph{padding-top:300px}.planet{width:310px}.phone #contact .planet{width:250px}.phone #system{min-height:250px}}
+@media(max-height:600px) and (min-height:500px){html.phone .ph{padding-top:300px}.planet{width:310px}.phone #contact .planet{width:250px}}
 @media(prefers-reduced-motion:reduce){
   .twin{-webkit-mask-image:none!important;mask-image:none!important;margin-inline:0!important}.twin ul{animation:none;flex:1;flex-wrap:wrap;justify-content:flex-start}.row ul+ul{display:none!important}
   .live #birth,.phone #birth{display:none}html{scroll-behavior:auto}
