@@ -1,6 +1,6 @@
 /* The interactive sky: a small solar system that works as the menu.
    Planet order everywhere: 0 About, 1 Projects, 2 Research, 3 People, 4 Contact (Voyager 1), 5 Organisations. 6 is the Tool belt.
-   startSky returns {open(i), light(i), pause(on)}. It throws if WebGL is missing, and the page then stays a normal scrolling page. */
+   startSky returns {ready, open(i), light(i), pause(on)}. ready resolves once everything can be drawn without a stall. It throws if WebGL is missing, and the page then stays a normal scrolling page. */
 function startSky({canvas:cv,box,labs,colors,tints,onOpen,onLight}){
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=h=>new THREE.Color(h);
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -57,7 +57,8 @@ const moons=[];[[1.6,.15,'#ffe0c9'],[2,.19,'#c9b8ff'],[2.45,.14,'#9fe0d8'],[2.8,
 const gc=document.createElement('canvas');gc.width=gc.height=256;{const x=gc.getContext('2d'),g=x.createRadialGradient(128,128,20,128,128,128);g.addColorStop(0,'rgba(255,190,120,.75)');g.addColorStop(.35,'rgba(255,150,110,.2)');g.addColorStop(1,'rgba(255,140,120,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}
 const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));glow.scale.setScalar(4.6);
 scene.add(new THREE.AmbientLight('#a79cff',.25));const key=new THREE.DirectionalLight('#ffffff',.9);key.position.set(-5,8,7);scene.add(key);
-const{model:sat,materials:satMats}=voyager(gl,glow.material.map);P[4].g.add(sat);P[4].m.visible=false;
+/* Voyager 1 is by far the slowest thing to prepare, so it comes last, once the planets are up */
+let sat=null,satMats=[];P[4].m.visible=false;
 /* the star */
 const sun=new THREE.Group();scene.add(sun);const sm=new THREE.ShaderMaterial({uniforms:{t:{value:0},dim:{value:0}},vertexShader:VS,fragmentShader:NOISE+'varying vec3 O,N,W;uniform float t,dim;void main(){float n=fbm(O*3.4+vec3(0.,t*.12,0.)),g=fbm(O*8.+n*2.);float nv=max(dot(normalize(N),normalize(cameraPosition-W)),0.);vec3 k=mix(vec3(1.,.52,.22),vec3(1.,.8,.48),smoothstep(.3,.62,n));k=mix(k,vec3(1.,.95,.8),smoothstep(.45,.75,g)*.7);k=mix(vec3(1.,.48,.32),k,smoothstep(0.,.55,nv));gl_FragColor=vec4(k*(1.-dim*.5),1.);}'});
 mesh(ball,sm,sun);sun.add(glow);
@@ -79,8 +80,14 @@ dust.onBeforeCompile=q=>{q.uniforms.grow=grow;q.vertexShader='uniform float grow
 {const n=3200,m=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),dust,n),o=new THREE.Object3D(),k=C('#7466b4'),g=()=>(Math.random()+Math.random()+Math.random())/1.5-1;
  for(let i=0;i<n;i++){const a=i/n*6.2832,q=BELT+g()*.42;o.position.set(Math.cos(a)*q,g()*.07,Math.sin(a)*q);o.scale.setScalar(.009+Math.random()*.015);o.updateMatrix();m.setMatrixAt(i,o.matrix);
   const f=i/n*tints.length,j=f|0,e=Math.max(0,(f-j-.8)/.2);m.setColorAt(i,C(tints[j]).lerp(C(tints[(j+1)%tints.length]),e).lerp(k,.15))}m.frustumCulled=false;belt.add(m)}
-const beltAt=(a,o)=>o.set(Math.cos(a-belt.rotation.y)*BELT,0,Math.sin(a-belt.rotation.y)*BELT);belt.rotation.y=-.9;
+let beltY=-.9;
+const beltAt=(a,o)=>o.set(Math.cos(a-belt.rotation.y)*BELT,0,Math.sin(a-belt.rotation.y)*BELT);
 
+/* the opening: the star lights up, then the dust and the planets spiral out from it. born counts seconds; any press, scroll or key ends it */
+let born=calm.matches?99:0,first=born,rate=1;const RANK=[0,1,2,3,0,4];let arrived=1e9;
+try{if(sessionStorage.born)rate=2.6;sessionStorage.born=1}catch(e){}
+const grown=(from,long)=>{const t=Math.max(0,Math.min(1,(born-from)/long));return 1-Math.pow(1-t,4)},pop=t=>{const u=t-1;return t<=0?0:1+2.2*u*u*u+1.2*u*u};
+const skip=()=>{born=first=99};['pointerdown','wheel','keydown','touchmove'].forEach(e=>addEventListener(e,skip,{passive:true}));
 /* camera on critically damped springs: px py pz lx ly lz ox oy */
 const now=new Float64Array(8),vel=new Float64Array(8),to=new Float64Array(8);
 let sunR=2.25,az=.5,el=.56,vaz=0,W=1,H=1,asp=1,small=false,time=0,flow=1;
@@ -100,20 +107,23 @@ function target(){
     ox=small?0:cur===4?-.27:-.24;oy=small?-.24:0}
   to.set([p.x,p.y,p.z,l.x,l.y,l.z,ox,oy]);
 }
+function look(){cam.position.set(now[0],now[1],now[2]);cam.lookAt(now[3],now[4],now[5]);cam.setViewOffset(W,H,-now[6]*W,-now[7]*H,W,H);cam.updateMatrixWorld()}
 function step(dt){const w=5.2;for(let n=Math.ceil(dt/.008),h=dt/n;n>0;n--)for(let i=0;i<8;i++){vel[i]+=((to[i]-now[i])*w*w-2*w*vel[i])*h;now[i]+=vel[i]*h}}
 const snap=()=>{target();now.set(to);vel.fill(0)};
 function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;asp=W/H;small=W<=760&&H>=500;gl.setSize(W,H,false);cam.aspect=asp;place(0);snap()}
 function place(dt){
   const still=paused||calm.matches;flow+=((still||cur>=0?0:1)-flow)*Math.min(1,dt*4);
   for(let i=0;i<turn.length;i++)turn[i]*=Math.exp(-dt*1.7);
-  belt.rotation.y-=dt*(.02*flow+turn[TOOLS]*.35);orbits.visible=cur!==TOOLS;
+  {const e=grown(.25,1.7);belt.scale.setScalar(.1+.9*e);dust.userData.in=e;orbits.scale.setScalar(Math.max(.01,grown(.3,1.5)))}
+  beltY-=dt*(.02*flow+turn[TOOLS]*.35);orbits.visible=cur!==TOOLS;belt.rotation.y=beltY+(1-grown(.25,1.7))*3;
   P.forEach((q,i)=>{
     if(held!==i){q.a+=(SPD[i]*flow*(hov===i&&cur<0?0:1)+q.w)*dt;q.w*=Math.exp(-dt*1.1)}
     /* a quick spring, so the planet pops up and settles */
     const on=hov===i&&cur<0?1:0;if(calm.matches){q.h=on;q.hv=0}else for(let n=0;n<4;n++){q.hv+=((on-q.h)*260-q.hv*21)*dt/4;q.h+=q.hv*dt/4}
     const k=Math.max(0,Math.min(1,q.h)),dm=q.u.dim;q.u.hot.value=k;dm.value+=((hov>=0&&cur<0&&!on?1:0)-dm.value)*(1-Math.exp(-dt*9));
     q.s=(small?1.5:1.15)*(1+q.h*.36);
-    q.g.position.set(Math.cos(q.a)*ORB[i],0,Math.sin(q.a)*ORB[i]);q.g.scale.setScalar(q.r*q.s);q.g.visible=cur<0||cur===i||cur!==TOOLS&&!small;
+    const at=i===4?arrived:.45+RANK[i]*.14,e=q.in=grown(at,1.3),a=q.a-(1-e)*2,R=ORB[i]*(.2+.8*e),z=pop(Math.max(0,Math.min(1,(born-at)/.9)));
+    q.g.position.set(Math.cos(a)*R,0,Math.sin(a)*R);q.g.scale.setScalar(Math.max(.001,q.r*q.s*z));q.g.visible=z>0&&(cur<0||cur===i||cur!==TOOLS&&!small);
     const o=rings[i];o.visible=k>.01&&cur<0;o.material.opacity=k*.95;o.position.copy(q.g.position);o.scale.setScalar(q.r*q.s*2/.67*(i===5?2.3:i===4?1.9:1.2)*(.72+.28*q.h));
     if(i===4){key.intensity=.9*(1-dm.value*.6)+k*.1;satMats.forEach(m=>m.envMapIntensity=m.userData.e*(1-dm.value*.6+k*.12))}
     q.u.t.value=time;q.u.L.value.copy(q.g.position).negate().setY(1);
@@ -121,10 +131,10 @@ function place(dt){
     q.m.rotation.y=(i===2?-q.a:q.y)-turn[i];
   });
   moons.forEach(o=>{const a=o.o+time*.5/o.d,u=P[3].u;o.m.position.set(Math.cos(a)*o.d,Math.sin(a+o.o)*.35,Math.sin(a)*o.d);o.m.scale.setScalar(o.r);o.u.dim.value=u.dim.value;o.u.hot.value=u.hot.value;o.u.L.value.copy(u.L.value)});
-  sunR+=((cur<0||cur===TOOLS?2.25:small?.01:1.2)-sunR)*(1-Math.exp(-dt*5));sun.scale.setScalar(sunR);
-  sat.lookAt(cam.position);sat.rotateZ(-.5);sat.rotateY(-.95+Math.sin(time*.3)*.14-turn[4]/3);sat.rotateX(.1);
+  sunR+=((cur<0||cur===TOOLS?2.25:small?.01:1.2)-sunR)*(1-Math.exp(-dt*5));sun.scale.setScalar(Math.max(.001,sunR*pop(Math.min(1,born/.8))));glow.scale.setScalar(4.6+3*Math.max(0,1-born/1.4));
+  if(sat){sat.lookAt(cam.position);sat.rotateZ(-.5);sat.rotateY(-.95+Math.sin(time*.3)*.14-turn[4]/3);sat.rotateX(.1)}
   beltHot+=((hov===TOOLS&&cur<0?1:0)-beltHot)*(1-Math.exp(-dt*11));dimB+=((hov>=0&&hov!==TOOLS&&cur<0?1:0)-dimB)*(1-Math.exp(-dt*9));
-  dust.color.setScalar(1+beltHot*.06);dust.opacity=.8+beltHot*.2-dimB*.5;grow.value=1+beltHot*1.5;belt.rotation.y-=dt*beltHot*.16*(still?0:1);
+  dust.color.setScalar(1+beltHot*.06);dust.opacity=(.8+beltHot*.2-dimB*.5)*dust.userData.in;grow.value=1+beltHot*1.5;beltY-=dt*beltHot*.16*(still?0:1);
   sm.uniforms.t.value=time;sm.uniforms.dim.value=cur<0?Math.max(dimB,beltHot):0;glow.material.opacity=1-sm.uniforms.dim.value*.55;
   orbits.children.forEach(l=>{const h=hov>=0&&hov<TOOLS&&cur<0&&ORB[hov]===l.userData.r;l.material.opacity+=((h?.7:hov>=0&&cur<0?.07:.15)-l.material.opacity)*(1-Math.exp(-dt*9))});
 }
@@ -134,7 +144,7 @@ cv.addEventListener('pointerleave',()=>light(-1));
 /* pointer: tap opens, drag turns the sky, dragging a planet flings it */
 const ray=new THREE.Raycaster(),pt=new THREE.Vector2(),plane=new THREE.Plane(up,0);
 const aim=e=>{const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/W*2-1,1-(e.clientY-r.top)/H*2);ray.setFromCamera(pt,cam)};
-const hit=e=>{aim(e);let best=-1,bd=1e9;P.forEach((q,i)=>{const d=ray.ray.distanceToPoint(q.g.position),z=q.g.position.distanceTo(cam.position);if(d<Math.max(q.r*q.s*1.15,z*(small?.035:.018))&&z<bd){bd=z;best=i}});return best};
+const hit=e=>{aim(e);let best=-1,bd=1e9;P.forEach((q,i)=>{if(q.in<.5)return;const d=ray.ray.distanceToPoint(q.g.position),z=q.g.position.distanceTo(cam.position);if(d<Math.max(q.r*q.s*1.15,z*(small?.035:.018))&&z<bd){bd=z;best=i}});return best};
 const onBelt=e=>{aim(e);return cur<0&&ray.ray.intersectPlane(plane,tmp)&&Math.abs(Math.hypot(tmp.x,tmp.z)-BELT)<.85};
 const angAt=e=>{aim(e);return ray.ray.intersectPlane(plane,tmp)?Math.atan2(tmp.z,tmp.x):0};
 cv.addEventListener('pointerdown',e=>{if(down||e.button)return;cv.setPointerCapture(e.pointerId);const i=hit(e);down={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:e.timeStamp,i,moved:false,v:0};vaz=0;
@@ -159,22 +169,31 @@ const lift=e=>{if(!down||e.pointerId!==down.id)return;const d=down,was=held,fres
   else if(cur<0)vaz=Math.max(-4,Math.min(4,d.v))};
 cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
 
-let last=0,slow=0,seen=0;
+let last=0,slow=0,seen=0,on=false;
 function frame(ms){
   requestAnimationFrame(frame);
   const gap=ms-last,dt=Math.min(.05,gap/1000||0);last=ms;if(!paused&&!calm.matches)time+=dt;
   /* on a device that can't keep up, draw fewer pixels rather than stutter */
   if(gap<250&&++seen){slow+=gap;if(seen===50){const r=gl.getPixelRatio();if(slow/seen>26&&r>.8){gl.setPixelRatio(Math.max(.75,r*.75));gl.setSize(W,H,false)}slow=seen=0}}
   if(vaz&&!down){az+=vaz*dt;vaz*=Math.exp(-dt*2.2);if(Math.abs(vaz)<.002)vaz=0}
+  if(on)born+=dt*rate;else return;
   if(!down)el+=(Math.max(.1,Math.min(1.35,el))-el)*(1-Math.exp(-dt*10));
   place(dt);target();if(calm.matches){now.set(to);vel.fill(0)}else step(dt);
-  cam.position.set(now[0],now[1],now[2]);cam.lookAt(now[3],now[4],now[5]);
-  cam.setViewOffset(W,H,-now[6]*W,-now[7]*H,W,H);cam.updateMatrixWorld();gl.render(scene,cam);
-  const put=[];if(cur<0)[...P,0].forEach((q,i)=>{if(q)tp.copy(q.g.position);else beltAt(0,tp);const z=tp.distanceTo(cam.position);tp.project(cam);const r=(q?q.r*(small?1.5:1.15)*(i===4?2.2:1.06):.3)/z/.315*H/2,b=labs[i];
-    const x=(tp.x+1)/2*W,y=Math.min(H-46,(1-tp.y)/2*H+r);const w=b.offsetWidth;b.style.translate=`${Math.round(Math.max(4,Math.min(W-w-4,x-w/2))*10)/10}px ${Math.round(y*10)/10}px`;
+  look();gl.render(scene,cam);
+  const put=[];if(cur<0)[...P,0].forEach((q,i)=>{if(q)tp.copy(q.g.position);else beltAt(0,tp);const z=tp.distanceTo(cam.position);tp.project(cam);const r=(q?q.r*(small?1.5:1.15)*(i===4?2.35:i===5?1.95:1.06):.3)/z/.315*H/2,b=labs[i];
+    const x=(tp.x+1)/2*W,cy=(1-tp.y)/2*H,y=cy+r>H-46?cy-r*.8-40:cy+r;const w=b.offsetWidth;b.style.translate=`${Math.round(Math.max(4,Math.min(W-w-4,x-w/2))*10)/10}px ${Math.round(y*10)/10}px`;
     /* two labels never sit on top of each other: the later one steps aside */
-    const cx=x-w/2,clash=hov!==i&&put.some(o=>Math.abs(o.y-y)<26&&cx<o.x+o.w+4&&o.x<cx+w+4);b.style.opacity=clash?0:'';b.style.pointerEvents=clash?'none':'';if(!clash)put.push({x:cx,y,w})});
+    const cx=x-w/2,clash=hov!==i&&put.some(o=>Math.abs(o.y-y)<26&&cx<o.x+o.w+4&&o.x<cx+w+4);const off=clash||(q?q.in:grown(.25,1.7))<.93;b.style.opacity=off?0:'';b.style.pointerEvents=off?'none':'';if(!clash)put.push({x:cx,y,w})});
 }
-new ResizeObserver(size).observe(box);size();requestAnimationFrame(frame);
-return{open(i){if(i!==cur&&i>=0&&!paused&&!calm.matches)turn[i]=Math.PI*6;cur=i;light(-1)},light,pause(on){paused=on}};
+born=99;new ResizeObserver(size).observe(box);size();look();
+/* prepare one material at a time, so the page keeps answering while the graphics card gets ready */
+const nap=(ms=0)=>new Promise(r=>setTimeout(r,ms)),known=new Set();
+async function warm(root,gap){const all=[];scene.traverse(o=>{if(o.material)all.push(o)});const mine=[];root.traverse(o=>{if(o.material&&!known.has(o.material.fragmentShader||o.material)){known.add(o.material.fragmentShader||o.material);mine.push(o)}});
+  for(const o of mine){const shown=root.visible,cull=o.frustumCulled;all.forEach(x=>x.layers.set(1));o.layers.set(0);o.frustumCulled=false;root.visible=true;gl.render(scene,cam);all.forEach(x=>x.layers.set(0));o.frustumCulled=cull;root.visible=shown;if(on)gl.render(scene,cam);await nap(gap)}}
+let start;const ready=new Promise(r=>start=r);(async()=>{await warm(scene,0);on=true;born=first;place(0);gl.render(scene,cam);await nap();requestAnimationFrame(frame);start();
+  while(born<2.6&&cur<0)await nap(100);
+  const v=voyager(gl,glow.material.map);P[4].g.add(v.model);P[4].g.visible=false;await nap(60);await warm(P[4].g,cur===4?0:60);
+  ({model:sat,materials:satMats}=v);arrived=calm.matches?-9:born;
+})().catch(e=>console.warn("Part of the sky could not be drawn.",e));
+return{ready,open(i){if(i>=0)skip();if(i!==cur&&i>=0&&!paused&&!calm.matches)turn[i]=Math.PI*6;cur=i;light(-1)},light,pause(on){paused=on}};
 }

@@ -88,7 +88,7 @@ const load=src=>new Promise((ok,no)=>document.head.append(Object.assign(document
 Promise.all(['vendor/three.min.js','js/voyager.js','js/scene.js'].map(load)).then(()=>{
   const tint=e=>e.style.getPropertyValue('--c').trim();
   sky=startSky({canvas:$('sky'),box:site,labs,colors:secs.map(tint),tints:[...document.querySelectorAll('.kit')].map(tint),onOpen:open,onLight:mark});
-  sky.open(cur);sky.pause(paused);site.classList.add('ready');
+  sky.open(cur);sky.pause(paused);sky.ready.then(()=>site.classList.add('ready'));
   $('sky').addEventListener('webglcontextlost',plain);
 }).catch(e=>{console.warn('The planets could not start, showing the plain page.',e);plain()});
 }

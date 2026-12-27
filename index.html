@@ -19,6 +19,7 @@
 /* 3D only where it works; otherwise this stays a normal scrolling page */
 try{if(document.createElement('canvas').getContext('webgl'))document.documentElement.classList.add('live')}catch(e){}
 </script>
+<script>/* fetch the 3D files alongside the page, not after it */if(document.documentElement.classList.contains('live'))for(const s of['vendor/three.min.js','js/voyager.js','js/scene.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'script',href:s}))</script>
 <script defer src="js/github.js"></script>
 <script defer src="js/home.js" onerror="document.documentElement.classList.remove('live')"></script>
 </head>
@@ -54,7 +55,7 @@ try{if(document.createElement('canvas').getContext('webgl'))document.documentEle
 </svg>
 <a class="skip" href="#hero">Skip to content</a>
 <div class="site" id="site">
-  <canvas id="sky" aria-hidden="true"></canvas>
+  <canvas id="sky" aria-hidden="true"></canvas><div id="birth" aria-hidden="true"><i></i><i></i><b></b></div>
   <header class="top"><a class="name" href="./" id="home" translate="no">Bathila Jayasiri</a>
     <nav class="glass" id="nav" aria-label="Main"><a href="#about">About</a><a href="#projects">Projects</a><a href="#research">Research</a><a href="#tools">Tool belt</a><a href="#organisations">Organisations</a><a href="#people">People</a><a href="#contact">Contact</a></nav></header>
   <main>
