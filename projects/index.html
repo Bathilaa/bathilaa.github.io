@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Projects | Bathila Jayasiri</title>
+<meta name="description" content="Projects by Bathila Jayasiri: weather hunches tested on NASA data, video translation, Tube passenger predictions and black-box optimisation.">
+<meta name="theme-color" content="#180d3c">
+<link rel="canonical" href="https://bathila.com/projects/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Projects | Bathila Jayasiri">
+<meta property="og:description" content="Projects by Bathila Jayasiri: weather hunches tested on NASA data, video translation, Tube passenger predictions and black-box optimisation.">
+<meta property="og:url" content="https://bathila.com/projects/">
+<meta property="og:image" content="https://bathila.com/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><a class="name" href="../">Bathila Jayasiri</a>
+  <nav class="glass" aria-label="Main"><a href="../projects/" aria-current="page">Projects</a><a href="../research/">Research</a><a href="../#tools">Tool belt</a><a href="../#about">About</a><a href="../writing/">Writing</a><a href="../travel/">Travel</a><a href="../#people">People</a><a href="../#contact">Contact</a></nav></header>
+<main id="main" class="page">
+  <div class="intro"><div><h1>Projects</h1><p>Things I’ve built, what they do and how they work.</p></div><img src="../img/planets/projects.webp" width="640" height="640" alt=""></div>
+  <article class="work" id="weather">
+    <figure><a href="https://mostly-significant.vercel.app" rel="noopener"><img src="../img/weather.webp" width="1200" height="787" alt="The site’s home page. It says: Is it just me? Your weather hunches, fact-checked, over a night view of Earth from space."></a><figcaption>The live site’s first screen. Background video by NASA.</figcaption></figure>
+    <div class="say">
+      <h2>Is it just me? Weather hunches, fact-checked</h2>
+      <p class="where">NASA Space Apps Challenge 2026, with Naveen Herath</p>
+      <p>“Summers are getting longer.” “We barely get frosts any more.” Pick a place and a hunch, make a guess, and the site shows what 45 years of NASA POWER data say.</p>
+      <p>We tested 1,142 trends across 75 places, then ran a 1,000-shuffle test to see which ones could be down to luck. You can also ask in your own words. The chat box takes every number from our results files, never from the language model.</p>
+      <p class="acts"><a class="go main" href="https://mostly-significant.vercel.app" rel="noopener">Try the site</a><a class="go glass" href="https://github.com/NaveenHerath/Mostly-Significant" rel="noopener">See the code</a></p>
+      <p class="uses"><span>Made with</span> Python, pandas, SciPy, JavaScript, Gemini API, Mann-Kendall and Sen’s slope</p>
+    </div>
+  </article>
+  <article class="work" id="translation">
+    <figure><svg viewBox="0 0 640 420" role="img" aria-label="Two overlapping slides. The first has a letter A, the second shows the same slide with a letter from another alphabet, and a sound wave sits below."><g fill="none" stroke-linecap="round" stroke-width="10">
+<rect x="60" y="52" width="300" height="200" rx="18" fill="var(--pane)" stroke="none"/>
+<path stroke="#8fe3a8" d="M92 96h120M92 124h80"/><circle cx="296" cy="124" r="34" stroke="#8fe3a8" stroke-width="6"/><path stroke="var(--soft)" stroke-width="8" d="M130 222h160"/>
+<rect x="280" y="168" width="300" height="200" rx="18" fill="var(--pane2)" stroke="none"/>
+<path stroke="#ffb989" d="M312 212h84M312 240h132"/><circle cx="516" cy="240" r="34" stroke="#ffb989" stroke-width="6"/><path stroke="var(--ink)" stroke-width="8" d="M340 338h180"/>
+</g><g font-size="30" font-weight="600" text-anchor="middle"><text x="296" y="135" fill="#8fe3a8">A</text><text x="516" y="251" fill="#ffb989">අ</text></g>
+<g stroke="#8fe3a8" stroke-width="6" stroke-linecap="round"><path d="M70 324v12"/><path d="M85 316v28"/><path d="M100 306v48"/><path d="M115 318v24"/><path d="M130 300v60"/><path d="M145 312v36"/><path d="M160 322v16"/><path d="M175 310v40"/><path d="M190 320v20"/><path d="M205 325v10"/></g></svg><figcaption>Illustration: one slide, two languages.</figcaption></figure>
+    <div class="say">
+      <h2>Translating videos, start to finish</h2>
+      <p class="where">Client project</p>
+      <p>An e-learning video has words in three places: on the slides, in the voice and in the subtitles burned into the picture. This pipeline finds all three, translates them and puts them back.</p>
+      <p>I built the computer vision and speech stages, connected the machine translation and the generated voice, and tested it in several languages.</p>
+      <p class="uses"><span>Made with</span> Python, OpenCV, EasyOCR, Whisper, FastAPI</p>
+    </div>
+  </article>
+  <article class="work" id="tube">
+    <figure><svg viewBox="0 0 640 420" role="img" aria-label="Three crossing train lines with stations drawn as dots. Bigger dots stand for busier stations."><g fill="none" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"><path stroke="#6fc7e8" d="M40 300h120l110-110h170l80-80h80"/><path stroke="#ff8fae" d="M80 80l110 110h170l110 110h130"/><path stroke="#ffd9a0" d="M320 40v330"/></g><g fill="var(--ink)" stroke="var(--bg)" stroke-width="6"><circle cx="100" cy="300" r="12"/><circle cx="215" cy="245" r="15"/><circle cx="320" cy="190" r="40"/><circle cx="480" cy="150" r="19"/><circle cx="560" cy="110" r="12"/><circle cx="130" cy="130" r="12"/><circle cx="415" cy="245" r="22"/><circle cx="530" cy="300" r="14"/><circle cx="320" cy="90" r="16"/><circle cx="320" cy="310" r="18"/></g></svg><figcaption>Illustration: bigger dots are busier stations. Not real passenger data.</figcaption></figure>
+    <div class="say">
+      <h2>How busy will the Tube be?</h2>
+      <p class="where">Machine learning project</p>
+      <p>How much do rain and a bank holiday change the number of people on the Tube? I predicted daily passenger numbers across the TfL network from 2019 to 2024 using station footfall, weather, bank holidays and a score for how strict the Covid rules were.</p>
+      <p>I trained gradient boosting models and tuned XGBoost with a cross-validated grid search.</p>
+      <p class="uses"><span>Made with</span> Python, pandas, scikit-learn, XGBoost</p>
+    </div>
+  </article>
+  <article class="work" id="peak">
+    <figure><svg viewBox="0 0 640 420" role="img" aria-label="A wavy line through five known points. A shaded band around it widens where nothing has been measured, and a dotted line marks the next guess."><path d="M50 151L59 137L68 125L77 115L86 102L95 83L104 69L113 59L122 56L131 67L140 82L149 101L158 122L167 130L176 139L185 148L194 156L203 163L212 169L221 173L230 187L239 199L248 208L257 216L266 222L275 227L284 229L293 219L302 211L311 204L320 199L329 195L338 201L347 215L356 230L365 247L374 265L383 283L392 289L401 290L410 290L419 287L428 281L437 271L446 258L455 241L464 222L473 205L482 192L491 178L500 163L509 147L518 133L527 121L536 111L545 104L554 98L563 85L572 75L581 69L590 67L590 127L581 116L572 107L563 103L554 102L545 117L536 138L527 162L518 188L509 216L500 244L491 273L482 300L473 325L464 342L455 349L446 353L437 353L428 349L419 341L410 331L401 317L392 301L383 287L374 283L365 280L356 277L347 275L338 274L329 269L320 259L311 250L302 243L293 238L284 232L275 239L266 248L257 256L248 263L239 267L230 269L221 268L212 253L203 234L194 213L185 191L176 168L167 145L158 122L149 116L140 112L131 111L122 113L113 108L104 104L95 104L86 108L77 124L68 149L59 175L50 203Z" fill="#8fe3a8" opacity=".2"/><path d="M50 177L59 156L68 137L77 119L86 105L95 94L104 87L113 83L122 84L131 89L140 97L149 109L158 122L167 137L176 153L185 170L194 185L203 199L212 211L221 221L230 228L239 233L248 235L257 236L266 235L275 233L284 231L293 229L302 227L311 227L320 229L329 232L338 237L347 245L356 253L365 263L374 274L383 285L392 295L401 304L410 310L419 314L428 315L437 312L446 306L455 295L464 282L473 265L482 246L491 225L500 203L509 182L518 160L527 141L536 124L545 110L554 100L563 94L572 91L581 93L590 97" fill="none" stroke="#8fe3a8" stroke-width="5" stroke-linecap="round"/><g fill="var(--ink)" stroke="var(--bg)" stroke-width="4"><circle cx="82" cy="110" r="10"/><circle cx="158" cy="122" r="10"/><circle cx="282" cy="231" r="10"/><circle cx="385" cy="287" r="10"/><circle cx="552" cy="102" r="10"/></g><path d="M122 40V370" stroke="#ffd9a0" stroke-width="4" stroke-dasharray="2 12" stroke-linecap="round"/><text x="136" y="392" fill="#ffd9a0" font-size="22" font-weight="600">next guess</text></svg><figcaption>Illustration: the band is widest where the model is least sure.</figcaption></figure>
+    <div class="say">
+      <h2>Finding the peak without a map</h2>
+      <p class="where">Machine Learning and AI, Imperial College London</p>
+      <p>Imagine looking for the highest point of a landscape you can’t see, with one step a week. I had eight of these hidden functions and one query a week for each.</p>
+      <p>A Gaussian process guessed the shape between the points I knew, and Expected Improvement picked where to look next. After ten rounds I’d beaten the starting best on six of the eight.</p>
+      <p class="uses"><span>Made with</span> Python, scikit-learn, NumPy, SciPy</p>
+    </div>
+  </article>
+</main>
+<footer class="foot"><p>Questions, ideas or feedback? <a href="mailto:bathila25@gmail.com">bathila25@gmail.com</a></p><a href="../">Back to the planets</a></footer>
+</body>
+</html>

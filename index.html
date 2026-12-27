@@ -1,468 +1,149 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Bathila home preview</title>
-<meta name="claude:search" content="Playable preview of a personal website home page. A 3D solar system of glass planets is the menu: drag to turn it, fling a planet, or open one in a frosted glass panel. An asteroid belt holds a skills list. Dark purple portfolio prototype.">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
-<style>
-:root{
-  color-scheme:dark;
-  --sys:-apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;
-  --head:var(--sys);
-  --bg:#180d3c;--ink:#f6f3ff;--soft:#cdc6ea;--accent:#d9c6ff;--on-accent:#1d1045;
-  --glass:rgba(84,58,156,.36);--rim:rgba(255,255,255,.2);--rim-hi:rgba(255,255,255,.55);--hair:rgba(255,255,255,.13);
-  --shade:rgba(5,3,24,.45);--bar:#07061a;--r:34px;
-}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow-x:clip}
-body{display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sys);-webkit-font-smoothing:antialiased}
-a{color:inherit}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
-button:active,.go:active{transform:scale(.97)}
-button,.go{transition:transform 160ms cubic-bezier(.23,1,.32,1)}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-h1,h2,h3,p,ul{margin:0;padding:0}
-
-.site{position:relative;flex:1;min-height:0;overflow:clip}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;transition:opacity 220ms ease}
-canvas.grab{cursor:grabbing}canvas.hot{cursor:pointer}canvas.cut{opacity:0;transition:none}
-.site>header{position:absolute;z-index:4;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(16px,4vw);pointer-events:none}
-.site>header>*{pointer-events:auto}
-.name{font:600 18px/1 var(--head);min-height:44px;padding:0}
-nav{display:flex;padding:4px;border-radius:18px}
-nav button{min-height:40px;padding:0 13px;border-radius:14px;font-size:15px}
-nav button[aria-current=true]{background:var(--hair)}
-@media(hover:hover){nav button:hover,.round:hover,.full:hover{background:var(--hair)}.panel .more:hover{background:var(--ink)}}
-.lab.on{background:var(--ink);color:var(--on-accent);text-shadow:none;scale:1.14;z-index:2;padding:0 14px;min-height:36px}nav .on{background:var(--ink);color:var(--on-accent)}
-#labels:has(.on) .lab:not(.on){opacity:.35}
-
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
-  border:1px solid var(--rim);
-  box-shadow:inset 0 1px 0 var(--rim-hi),inset 1px 0 0 var(--hair),inset 0 -14px 28px -18px var(--rim),0 24px 60px -20px var(--shade)}
-
-.hero{position:absolute;z-index:2;left:max(20px,5vw);top:50%;width:min(390px,calc(100% - 40px));transform:translateY(-50%);transition:opacity 260ms ease,transform 420ms cubic-bezier(.23,1,.32,1);pointer-events:none}
-.hero>div{pointer-events:auto}
-h1{font:600 clamp(42px,5.6vw,72px)/1 var(--head);letter-spacing:-.03em}
-.hero p{margin:18px 0 26px;font-size:18px;color:var(--soft);max-width:34ch}
-.acts{display:flex;flex-wrap:wrap;gap:10px}
-.go{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 20px;border-radius:16px;font-weight:600;text-decoration:none}
-.go.main{background:var(--accent);color:var(--on-accent)}
-.open .hero{opacity:0;transform:translateY(-50%) translateX(-24px);visibility:hidden;transition:opacity 180ms ease,transform 300ms ease,visibility 0s 180ms}
-
-.lab{position:absolute;z-index:1;left:0;top:0;min-height:44px;padding:0 6px;border-radius:12px;font-weight:600;font-size:15px;white-space:nowrap;text-shadow:0 1px 8px var(--bg),0 0 3px var(--bg);transition:opacity 200ms ease,scale 260ms cubic-bezier(.34,1.5,.64,1),background-color 160ms ease,color 160ms ease}
-.lab:active{transform:none}
-.open .hint{visibility:hidden}
-.panel.glass{-webkit-backdrop-filter:blur(26px) saturate(170%) brightness(.5);backdrop-filter:blur(26px) saturate(170%) brightness(.5)}
-.open .lab{opacity:0;visibility:hidden}
-
-.panel{position:absolute;z-index:3;right:max(20px,4vw);top:50%;width:min(480px,46%);max-height:calc(100% - 108px);margin-top:32px;border-radius:var(--r);opacity:0;visibility:hidden;transform:translateY(-50%) scale(.96);transform-origin:left center;transition:opacity 180ms ease,transform 260ms ease,visibility 0s 180ms;display:flex;flex-direction:column}
-.open .panel{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity 260ms ease 120ms,transform 480ms cubic-bezier(.23,1,.32,1) 120ms}
-.scroll{overflow:hidden auto;padding:0 26px 12px;overscroll-behavior:contain}
-.panel h2{font:600 34px/1.08 var(--head);letter-spacing:-.025em;padding-right:52px}
-.panel .lead{margin-top:10px;color:var(--soft)}
-.round{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:20px}
-.panel .round{position:absolute;right:16px;top:18px;z-index:1}
-.panel ul{list-style:none;margin-top:16px}
-.panel li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:13px 0;border-top:1px solid var(--hair)}
-.panel li i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:22px;background:var(--c);color:var(--bar)}
-.panel h3{font-size:16px;line-height:1.3;font-weight:600}
-.panel li p{font-size:14.5px;line-height:1.45;color:var(--soft)}
-.panel li.todo i{background:none;border:1.5px dashed var(--c);color:var(--c)}
-
-.body{display:flex;flex-direction:column;min-height:0;position:relative}
-.ph{padding:26px 26px 16px;border-bottom:1px solid var(--hair)}
-.panel .scroll ul{margin-top:0}.panel .scroll>ul>li:first-child{border-top:0}
-.below .scroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 64px),transparent);mask-image:linear-gradient(#000 calc(100% - 64px),transparent)}
-.panel .body .more{display:none;position:absolute;top:auto;right:50%;bottom:10px;transform:translateX(50%);background:var(--accent);color:var(--on-accent)}
-.panel .more:active{transform:translateX(50%) scale(.97)}
-.body:has(.full) .more{bottom:66px}.panel .below .more{display:grid}
-.full{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 26px;border-top:1px solid var(--hair);font-weight:600;text-align:left;border-radius:0 0 var(--r) var(--r)}
-.full:active{transform:none}.full .ti{font-size:20px}
-
-.kit{padding:7px 0 8px;border-top:1px solid var(--hair)}.kit:first-child{border-top:0}
-.kit h3{display:flex;align-items:center;gap:10px;margin-bottom:5px}
-.kit h3 i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:17px;font-weight:400;background:var(--c);color:var(--bar)}
-/* two slow rows per section, one each way; they stop under the pointer and with the pause button */
-.row{display:flex;overflow:clip;margin-inline:-26px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent)}
-.row+.row{margin-top:5px}
-.panel .row ul{display:flex;flex:none;justify-content:space-around;gap:6px;min-width:100%;padding-right:6px;animation:drift var(--t,40s) linear infinite}
-.row.back ul{animation-direction:reverse}
-.panel .row li{display:block;flex:none;padding:2px 11px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:99px;background:color-mix(in srgb,var(--c) 13%,transparent);font-size:14px;line-height:1.4;white-space:nowrap}
-@keyframes drift{from{transform:translateX(-100%)}to{transform:none}}
-.kit:hover ul,.still .row ul{animation-play-state:paused}
-.tools{position:absolute;z-index:2;left:max(16px,4vw);right:max(16px,4vw);bottom:18px;display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14px;pointer-events:none}
-.tools>*{pointer-events:auto}
-.route{display:none;margin-inline:auto;align-items:center;gap:2px;padding:4px;border-radius:26px;color:var(--ink)}
-.stop{display:grid;place-items:center;width:44px;height:44px}
-.stop::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c);opacity:.65;transition:transform 220ms cubic-bezier(.23,1,.32,1)}
-.stop[aria-current=true]::before{transform:scale(1.8);opacity:1}
-[hidden]{display:none!important}
-.nogl{position:absolute;inset:auto 0 90px;text-align:center;color:var(--soft)}
-
-@media(max-width:1099px){.hero{width:320px}}
-@media(max-width:760px){
-  .site>header{display:block;padding:8px 0 0}
-  .name{padding-left:20px}
-  nav{overflow-x:auto;border-radius:0;border-inline:0;padding-inline:14px;scrollbar-width:none}nav button{flex:none}
-  .hero{width:auto;right:20px;top:112px;transform:none}.hero p{margin:10px 0 16px;font-size:16px}h1{font-size:42px}
-  .open .hero{transform:translateX(-24px)}
-  .panel{left:10px;right:10px;width:auto;top:auto;bottom:72px;margin-top:0;max-height:54%;transform:translateY(24px) scale(.98);transform-origin:center top}
-  .open .panel{transform:none}
-  .ph{padding:16px 18px 12px}.scroll{padding:0 18px 10px}.full{padding:0 18px}.row{margin-inline:-18px}.panel h2{font-size:27px}.panel .round{top:10px;right:10px}
-  .lab{font-size:14px}
-  .stop{width:32px}
-  .tools{bottom:12px}
-}
-@media(prefers-reduced-motion:reduce){.row{-webkit-mask-image:none;mask-image:none;margin-inline:0}.panel .row ul{animation:none;flex:1;flex-wrap:wrap;justify-content:flex-start}.row ul+ul{display:none!important}*{transition-duration:1ms!important;transition-delay:0s!important}}
-@media(prefers-reduced-transparency:reduce){.glass,.panel.glass{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bathila Jayasiri | Software and data</title>
+<meta name="description" content="Bathila Jayasiri is a software engineering intern with a background in data science and astrophysics. Explore the projects, research and travels, one planet at a time.">
+<meta name="theme-color" content="#180d3c">
+<link rel="canonical" href="https://bathila.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bathila Jayasiri | Software and data">
+<meta property="og:description" content="Bathila Jayasiri is a software engineering intern with a background in data science and astrophysics. Explore the projects, research and travels, one planet at a time.">
+<meta property="og:url" content="https://bathila.com/">
+<meta property="og:image" content="https://bathila.com/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+<script>
+/* 3D only where it works; otherwise this stays a normal scrolling page */
+try{if(document.createElement('canvas').getContext('webgl'))document.documentElement.classList.add('live')}catch(e){}
+</script>
+<script defer src="js/home.js" onerror="document.documentElement.classList.remove('live')"></script>
 </head>
 <body>
+<svg class="sprite" aria-hidden="true">
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" /></symbol>
+<symbol id="i-atom" viewBox="0 0 24 24"><path d="M12 12v.01" /><path d="M19.071 4.929c-1.562 -1.562 -6 .337 -9.9 4.243c-3.905 3.905 -5.804 8.337 -4.242 9.9c1.562 1.561 6 -.338 9.9 -4.244c3.905 -3.905 5.804 -8.337 4.242 -9.9" /><path d="M4.929 4.929c-1.562 1.562 .337 6 4.243 9.9c3.905 3.905 8.337 5.804 9.9 4.242c1.561 -1.562 -.338 -6 -4.244 -9.9c-3.905 -3.905 -8.337 -5.804 -9.9 -4.242" /></symbol>
+<symbol id="i-book" viewBox="0 0 24 24"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0" /><path d="M3 6l0 13" /><path d="M12 6l0 13" /><path d="M21 6l0 13" /></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24"><path d="M15.5 13a3.5 3.5 0 0 0 -3.5 3.5v1a3.5 3.5 0 0 0 7 0v-1.8" /><path d="M8.5 13a3.5 3.5 0 0 1 3.5 3.5v1a3.5 3.5 0 0 1 -7 0v-1.8" /><path d="M17.5 16a3.5 3.5 0 0 0 0 -7h-.5" /><path d="M19 9.3v-2.8a3.5 3.5 0 0 0 -7 0" /><path d="M6.5 16a3.5 3.5 0 0 1 0 -7h.5" /><path d="M5 9.3v-2.8a3.5 3.5 0 0 1 7 0v10" /></symbol>
+<symbol id="i-brand-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></symbol>
+<symbol id="i-brand-linkedin" viewBox="0 0 24 24"><path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" /><path d="M8 11l0 5" /><path d="M8 8l0 .01" /><path d="M12 16l0 -5" /><path d="M16 16v-3a2 2 0 0 0 -4 0" /></symbol>
+<symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M3 7m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2" /><path d="M12 12l0 .01" /><path d="M3 13a20 20 0 0 0 18 0" /></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7" /><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3" /><path d="M9.7 17l4.6 0" /></symbol>
+<symbol id="i-chart-dots" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M9 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M19 7m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M14 15m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M10.16 10.62l2.34 2.88" /><path d="M15.088 13.328l2.837 -4.586" /></symbol>
+<symbol id="i-chart-dots-3" viewBox="0 0 24 24"><path d="M5 7m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M16 15m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M18 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M6 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M9 17l5 -1.5" /><path d="M6.5 8.5l7.81 5.37" /><path d="M7 7l8 -1" /></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6" /></symbol>
+<symbol id="i-cloud-rain" viewBox="0 0 24 24"><path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7" /><path d="M11 13v2m0 3v2m4 -5v2m0 3v2" /></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M7 8l-4 4l4 4" /><path d="M17 8l4 4l-4 4" /><path d="M14 4l-4 16" /></symbol>
+<symbol id="i-language" viewBox="0 0 24 24"><path d="M4 5h7" /><path d="M9 3v2c0 4.418 -2.239 8 -5 8" /><path d="M5 9c0 2.144 2.952 3.908 6.7 4" /><path d="M12 20l4 -9l4 9" /><path d="M19.1 18h-6.2" /></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" /><path d="M3 7l9 6l9 -6" /></symbol>
+<symbol id="i-math-function" viewBox="0 0 24 24"><path d="M3 19a2 2 0 0 0 2 2c2 0 2 -4 3 -9s1 -9 3 -9a2 2 0 0 1 2 2" /><path d="M5 12h6" /><path d="M15 12l6 6" /><path d="M15 18l6 -6" /></symbol>
+<symbol id="i-microscope" viewBox="0 0 24 24"><path d="M5 21h14" /><path d="M6 18h2" /><path d="M7 18v3" /><path d="M9 11l3 3l6 -6l-3 -3z" /><path d="M10.5 12.5l-1.5 1.5" /><path d="M17 3l3 3" /><path d="M12 21a6 6 0 0 0 3.715 -10.712" /></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" /><path d="M13.5 6.5l4 4" /></symbol>
+<symbol id="i-photo" viewBox="0 0 24 24"><path d="M15 8h.01" /><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z" /><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5" /><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3" /></symbol>
+<symbol id="i-planet" viewBox="0 0 24 24"><path d="M18.816 13.58c2.292 2.138 3.546 4 3.092 4.9c-.745 1.46 -5.783 -.259 -11.255 -3.838c-5.47 -3.579 -9.304 -7.664 -8.56 -9.123c.464 -.91 2.926 -.444 5.803 .805" /><path d="M12 12m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /></symbol>
+<symbol id="i-player-pause" viewBox="0 0 24 24"><path d="M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /><path d="M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /></symbol>
+<symbol id="i-player-play" viewBox="0 0 24 24"><path d="M7 4v16l13 -8z" /></symbol>
+<symbol id="i-shield-search" viewBox="0 0 24 24"><path d="M12 21a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3c.539 1.832 .627 3.747 .283 5.588" /><path d="M18 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M20.2 20.2l1.8 1.8" /></symbol>
+<symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm0 -12a2 2 0 0 1 2 2a2 2 0 0 1 2 -2a2 2 0 0 1 -2 -2a2 2 0 0 1 -2 2zm-7 12a6 6 0 0 1 6 -6a6 6 0 0 1 -6 -6a6 6 0 0 1 -6 6a6 6 0 0 1 6 6z" /></symbol>
+<symbol id="i-telescope" viewBox="0 0 24 24"><path d="M6 21l6 -5l6 5" /><path d="M12 13v8" /><path d="M3.294 13.678l.166 .281c.52 .88 1.624 1.265 2.605 .91l14.242 -5.165a1.023 1.023 0 0 0 .565 -1.456l-2.62 -4.705a1.087 1.087 0 0 0 -1.447 -.42l-.056 .032l-12.694 7.618c-1.02 .613 -1.357 1.897 -.76 2.905z" /><path d="M14 5l3 5.5" /></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><path d="M21 13c0 -3.87 -3.37 -7 -10 -7h-8" /><path d="M3 15h16a2 2 0 0 0 2 -2" /><path d="M3 6v5h17.5" /><path d="M3 10l0 4" /><path d="M8 11l0 -5" /><path d="M13 11l0 -4.5" /><path d="M3 19l18 0" /></symbol>
+<symbol id="i-user-check" viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4" /><path d="M15 19l2 2l4 -4" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></symbol>
+</svg>
+<a class="skip" href="#hero">Skip to content</a>
 <div class="site" id="site">
-  <canvas id="sky" aria-label="Interactive planets. The menu links open the same sections." role="img"></canvas>
-  <header><button class="name" id="home">Bathila Jayasiri</button><nav class="glass" id="nav" aria-label="Main"></nav></header>
-  <section class="hero"><div>
-    <h1>Hi, I’m Bathila.</h1>
-    <p>I’m a software engineering intern with a background in data science and astrophysics.</p>
-    <div class="acts"><button class="go main" data-go="0">See my projects</button><button class="go glass" data-go="5">Get in touch</button></div>
-  </div></section>
-  <div id="labels"></div>
-  <section class="panel glass" id="panel" tabindex="-1" aria-live="polite"><button class="round" id="close" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button><div class="body" id="body"></div></section>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header class="top"><a class="name" href="./" id="home">Bathila Jayasiri</a>
+    <nav class="glass" id="nav" aria-label="Main"><a href="#projects">Projects</a><a href="#research">Research</a><a href="#tools">Tool belt</a><a href="#about">About</a><a href="#writing">Writing</a><a href="#travel">Travel</a><a href="#people">People</a><a href="#contact">Contact</a></nav></header>
+  <main>
+    <div class="hero" id="hero" tabindex="-1"><div>
+      <h1>Hi, I’m Bathila.</h1>
+      <p>I’m a software engineering intern with a background in data science and astrophysics.</p>
+      <div class="acts"><a class="go main" href="#projects">See my projects</a><a class="go glass" href="#contact">Get in touch</a></div>
+    </div></div>
+    <div id="labels" aria-hidden="true"></div>
+    <div class="panel glass" id="panel">
+      <button class="round" id="close" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <section class="sec" id="projects" data-i="0" style="--c:#8fe3a8" aria-labelledby="projects-t" tabindex="-1">
+        <div class="ph"><h2 id="projects-t">Projects</h2><p class="lead">Things I’ve built, and what they do.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-cloud-rain"/></svg><div><h3><a href="projects/#weather">Is it just me? Weather hunches, fact-checked</a></h3><p>Are summers really getting longer? This site tests hunches like that against 45 years of NASA data. Built with Naveen Herath for NASA Space Apps 2026.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-language"/></svg><div><h3><a href="projects/#translation">Translating videos, start to finish</a></h3><p>Puts an e-learning video into another language: the slides, the voice and the subtitles. I built the vision and speech parts.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-train"/></svg><div><h3><a href="projects/#tube">How busy will the Tube be?</a></h3><p>Predicts daily passenger numbers across the TfL network from weather, bank holidays and Covid restrictions.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-chart-dots-3"/></svg><div><h3><a href="projects/#peak">Finding the peak without a map</a></h3><p>Eight hidden functions, one guess a week for each. After ten rounds I’d beaten the starting best on six of them.</p></div></li>
+        </ul></div>
+        <a class="full" href="projects/">All projects, in full<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      </section>
+      <section class="sec" id="research" data-i="6" style="--c:#ff9a62" aria-labelledby="research-t" tabindex="-1">
+        <div class="ph"><h2 id="research-t">Research</h2><p class="lead">Three questions I’ve tested with data.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-user-check"/></svg><div><h3><a href="research/#oversight">Do people read what AI agents ask them to approve?</a></h3><p>In a small pilot with 13 volunteers, all 16 approvals of a planted dangerous request came too fast to have been read. An early, exploratory result, with Apart Research.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-shield-search"/></svg><div><h3><a href="research/#fraud">Can a model catch bank transfer scams?</a></h3><p>My MSc dissertation compared five approaches on synthetic UK banking data. The best one caught 97.8% of the fraud, and 84.9% of its alerts were right.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><div><h3><a href="research/#exoplanet">What is an exoplanet’s atmosphere made of?</a></h3><p>My BSc dissertation studied WASP-121 b as it crossed its star, in 24 wavelengths of light. This planet is modelled on it.</p></div></li>
+        </ul></div>
+        <a class="full" href="research/">All research, with methods and limits<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      </section>
+      <section class="sec" id="tools" data-i="7" style="--c:#c9b8ff" aria-labelledby="tools-t" tabindex="-1">
+        <div class="ph"><h2 id="tools-t">Tool belt</h2><p class="lead">The skills I reach for most.</p></div>
+        <div class="scroll">
+          <div class="kit" style="--c:#ffb989"><h3><svg class="ic" aria-hidden="true"><use href="#i-chart-dots"/></svg>Data science and stats</h3><div class="row"><ul><li>Python</li><li>pandas</li><li>SciPy</li><li>Data wrangling</li><li>Statistical modelling</li><li>Time series</li></ul></div><div class="row back"><ul><li>SQL</li><li>NumPy</li><li>Matplotlib</li><li>Exploratory analysis</li><li>Regression</li><li>Data visualisation</li></ul></div></div>
+          <div class="kit" style="--c:#ff9fb6"><h3><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg>Machine learning and AI</h3><div class="row"><ul><li>scikit-learn</li><li>LightGBM</li><li>Feature engineering</li><li>Model evaluation</li><li>Computer vision</li></ul></div><div class="row back"><ul><li>XGBoost</li><li>SHAP</li><li>Hyperparameter tuning</li><li>Fraud detection</li><li>MLOps</li></ul></div></div>
+          <div class="kit" style="--c:#9ad6ff"><h3><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>Building things</h3><div class="row"><ul><li>JavaScript</li><li>API integration</li><li>EasyOCR</li><li>Machine translation</li><li>Gemini API</li></ul></div><div class="row back"><ul><li>FastAPI</li><li>OpenCV</li><li>Whisper</li><li>Text to speech</li></ul></div></div>
+          <div class="kit" style="--c:#d9c6ff"><h3><svg class="ic" aria-hidden="true"><use href="#i-microscope"/></svg>Research</h3><div class="row"><ul><li>Bayesian inference</li><li>Monte Carlo simulation</li><li>Bootstrap intervals</li><li>Literature review</li></ul></div><div class="row back"><ul><li>MCMC</li><li>Parameter estimation</li><li>Pre-registration</li><li>Scientific writing</li></ul></div></div>
+          <div class="kit" style="--c:#a5e6c8"><h3><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg>Space and physics</h3><div class="row"><ul><li>Astrophysics</li><li>Transit light curves</li><li>Atmospheric modelling</li><li>Mathematical physics</li></ul></div><div class="row back"><ul><li>Exoplanet atmospheres</li><li>Transmission spectroscopy</li><li>Gaussian processes</li></ul></div></div>
+        </div>
+      </section>
+      <section class="sec" id="about" data-i="1" style="--c:#6fc7e8" aria-labelledby="about-t" tabindex="-1">
+        <div class="ph"><h2 id="about-t">About</h2><p class="lead">I started with exoplanets, moved into data science, and now I build software, like <a href="https://mostly-significant.vercel.app" rel="noopener">a site that checks weather hunches against NASA data</a>. I also travel solo. Explore my <a href="projects/">projects</a>, <a href="writing/">writing</a> and <a href="travel/">travel photos</a>.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-briefcase"/></svg><div><h3>Software Engineer Intern at Skaleminds</h3><p>Since 2026. Computer vision and API integration, mostly in Python.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-sparkles"/></svg><div><h3>Machine Learning and AI, Imperial College London</h3><p>Professional Certificate. The black-box optimisation project came from here.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-chart-dots"/></svg><div><h3>MSc Data Science, University of Birmingham</h3><p>My dissertation was on catching bank transfer scams. I was also a Student Ambassador.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-telescope"/></svg><div><h3>BSc Physics with Astrophysics, Queen Mary</h3><p>My dissertation was on WASP-121 b, a planet orbiting another star. I ran social media and events for the Students’ Union too.</p></div></li>
+        </ul></div>
+      </section>
+      <section class="sec" id="writing" data-i="2" style="--c:#d9c6ff" aria-labelledby="writing-t" tabindex="-1">
+        <div class="ph"><h2 id="writing-t">Writing</h2><p class="lead">What I’m reading, and soon what I’m writing.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-brain"/></svg><div><h3><a href="https://arxiv.org/abs/2506.08872" rel="noopener">Your Brain on ChatGPT</a></h3><p>Researchers recorded people’s brain activity as they wrote essays with ChatGPT, with a search engine, or with no help at all.</p></div></li>
+          <li class="todo"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg><div><h3>More papers and books</h3><p>On the way.</p></div></li>
+          <li class="todo"><svg class="ic" aria-hidden="true"><use href="#i-pencil"/></svg><div><h3>My first post</h3><p>On the way.</p></div></li>
+        </ul></div>
+        <a class="full" href="writing/">Go to the reading list<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      </section>
+      <section class="sec" id="travel" data-i="3" style="--c:#7fe0bd" aria-labelledby="travel-t" tabindex="-1">
+        <div class="ph"><h2 id="travel-t">Travel</h2><p class="lead">I travel solo and bring back photos.</p></div>
+        <div class="scroll"><ul class="list">
+          <li class="todo"><svg class="ic" aria-hidden="true"><use href="#i-photo"/></svg><div><h3>The first photos</h3><p>On the way.</p></div></li>
+        </ul></div>
+        <a class="full" href="travel/">Go to the travel page<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      </section>
+      <section class="sec" id="people" data-i="4" style="--c:#ff8fae" aria-labelledby="people-t" tabindex="-1">
+        <div class="ph"><h2 id="people-t">People</h2><p class="lead">Four moons for four people who inspire me.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-telescope"/></svg><div><h3><a href="https://www.saraseager.com/" rel="noopener">Sara Seager</a></h3><p>Astrophysicist at MIT who studies planets around other stars.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-math-function"/></svg><div><h3><a href="https://www.cam.ac.uk/people/hannah-fry" rel="noopener">Hannah Fry</a></h3><p>Mathematician and broadcaster who makes maths feel human.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><div><h3><a href="https://www.youtube.com/@Vsauce" rel="noopener">Michael Stevens</a></h3><p>The creator of Vsauce, who makes odd questions irresistible.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-atom"/></svg><div><h3><a href="https://www.qmul.ac.uk/spcs/staff/academics/profiles/cremonesi-linda.html" rel="noopener">Linda Cremonesi</a></h3><p>Particle physicist at Queen Mary, where I did my BSc.</p></div></li>
+        </ul></div>
+      </section>
+      <section class="sec" id="contact" data-i="5" style="--c:#e9f4ff" aria-labelledby="contact-t" tabindex="-1">
+        <div class="ph"><h2 id="contact-t">Contact</h2><p class="lead">Voyager 1 carries a golden record, a message for whoever finds it. Here’s how to send me one.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><div><h3><a href="mailto:bathila25@gmail.com">Email</a></h3><p>bathila25@gmail.com</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-brand-linkedin"/></svg><div><h3><a href="https://www.linkedin.com/in/bathila-jayasiri/" rel="noopener">LinkedIn</a></h3><p>linkedin.com/in/bathila-jayasiri</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-brand-github"/></svg><div><h3><a href="https://github.com/Bathilaa" rel="noopener">GitHub</a></h3><p>github.com/Bathilaa</p></div></li>
+        </ul></div>
+      </section>
+      <button class="round more" id="more" aria-hidden="true" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+    </div>
+  </main>
   <div class="tools">
-    <button class="round glass" id="pause" aria-label="Pause the planets"><i class="ti ti-player-pause" aria-hidden="true"></i></button>
-    <span class="hint" id="hint"></span>
-    <div class="route glass" id="route"></div>
+    <button class="round glass" id="pause" aria-label="Pause the planets"><svg class="ic" aria-hidden="true"><use href="#i-player-pause"/></svg><svg class="ic" aria-hidden="true"><use href="#i-player-play"/></svg></button>
+    <span class="hint" id="hint">Drag to look around, or fling a planet</span>
   </div>
 </div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
-<script>
-{
-const $=i=>document.getElementById(i),root=document.documentElement,site=$('site');
-const S=[
- {n:'Projects',c:'#8fe3a8',page:'All projects, in full',lead:'Things I’ve built, and what they do.',li:[
-  ['cloud-rain','Is it just me? Weather hunches, fact-checked','Are summers really getting longer? This site tests hunches like that against 45 years of NASA data. Built with Naveen Herath for NASA Space Apps 2026.'],
-  ['language','Translating videos, start to finish','Puts an e-learning video into another language: the slides, the voice and the subtitles. I built the vision and speech parts.'],
-  ['train','How busy will the Tube be?','Predicts daily passenger numbers across the TfL network from weather, bank holidays and Covid restrictions.'],
-  ['chart-dots-3','Finding the peak without a map','Eight hidden functions, one guess a week for each. After ten rounds I’d beaten the starting best on six of them.']]},
- {n:'About',c:'#6fc7e8',lead:'I started with exoplanets, moved into data science, and now I build software.',li:[
-  ['briefcase','Software Engineer Intern at Skaleminds','Since 2026. Computer vision and API integration, mostly in Python.'],
-  ['sparkles','Machine Learning and AI, Imperial College London','Professional Certificate. The black-box optimisation project came from here.'],
-  ['chart-dots','MSc Data Science, University of Birmingham','My dissertation was on catching bank transfer scams.'],
-  ['telescope','BSc Physics with Astrophysics, Queen Mary','My dissertation was on WASP-121 b, a planet orbiting another star.']]},
- {n:'Writing',c:'#d9c6ff',page:'Reading list and posts',lead:'What I’m reading, and soon what I’m writing.',li:[
-  ['brain','Your Brain on ChatGPT','Researchers recorded people’s brain activity as they wrote essays with ChatGPT, with a search engine, or with no help at all.'],
-  ['book','More papers and books','Waiting for your next picks',1],
-  ['pencil','First post','Waiting for your writing',1]]},
- {n:'Travel',c:'#7fe0bd',page:'All travel photos',lead:'I travel solo and bring back photos.',li:[
-  ['photo','First place','Waiting for your photos',1],
-  ['photo','Second place','Waiting for your photos',1],
-  ['photo','Third place','Waiting for your photos',1]]},
- {n:'People',c:'#ff8fae',lead:'Four moons for four people who inspire me, and the playlist I run to.',li:[
-  ['telescope','Sara Seager','Astrophysicist at MIT who studies planets around other stars.'],
-  ['math-function','Hannah Fry','Mathematician and broadcaster who makes maths feel human.'],
-  ['bulb','Michael Stevens','The creator of Vsauce, who makes odd questions irresistible.'],
-  ['atom','Linda Cremonesi','Particle physicist at Queen Mary, where I did my BSc.'],
-  ['run','RUN','Waiting for your Apple Music playlist',1]]},
- {n:'Contact',c:'#e9f4ff',lead:'Voyager 1 carries a golden record, a message for whoever finds it. Here’s how to send me one.',li:[
-  ['mail','Email','bathila25@gmail.com'],
-  ['brand-linkedin','LinkedIn','linkedin.com/in/bathila-jayasiri'],
-  ['brand-github','GitHub','github.com/Bathilaa'],
-  ['calendar','Schedule a call','Waiting for your booking link',1]]},
- {n:'Research',c:'#ff9a62',page:'All research, with methods and limits',lead:'Three questions I’ve tested with data.',li:[
-  ['user-check','Do people read what AI agents ask them to approve?','In a small pilot with 13 volunteers, all 16 approvals of a planted dangerous request came too fast to have been read. An early, exploratory result, with Apart Research.'],
-  ['shield-search','Can a model catch bank transfer scams?','My MSc dissertation compared five approaches on synthetic UK banking data. The best one caught 97.8% of the fraud, and 84.9% of its alerts were right.'],
-  ['planet','What is an exoplanet’s atmosphere made of?','My BSc dissertation studied WASP-121 b as it crossed its star, in 24 wavelengths of light. This planet is modelled on it.']]},
- {n:'Tool belt',c:'#c9b8ff',lead:'The skills I reach for most.',li:[]}];
-const SK=[
- ['Data science and stats','chart-dots','#ffb989',['Python','SQL','pandas','NumPy','SciPy','Matplotlib','Data wrangling','Exploratory analysis','Statistical modelling','Regression','Time series','Data visualisation']],
- ['Machine learning and AI','sparkles','#ff9fb6',['scikit-learn','XGBoost','LightGBM','SHAP','Feature engineering','Hyperparameter tuning','Model evaluation','Fraud detection','Computer vision','MLOps']],
- ['Building things','code','#9ad6ff',['JavaScript','FastAPI','API integration','OpenCV','EasyOCR','Whisper','Machine translation','Text to speech','Gemini API']],
- ['Research','microscope','#d9c6ff',['Bayesian inference','MCMC','Monte Carlo simulation','Parameter estimation','Bootstrap intervals','Pre-registration','Literature review','Scientific writing']],
- ['Space and physics','planet','#a5e6c8',['Astrophysics','Exoplanet atmospheres','Transit light curves','Transmission spectroscopy','Atmospheric modelling','Gaussian processes','Mathematical physics']]],ORDER=[0,6,7,1,2,3,4,5];
-$('nav').innerHTML=ORDER.map(i=>`<button data-go="${i}">${S[i].n}</button>`).join('');
-$('labels').innerHTML=S.map((s,i)=>`<button class="lab" data-go="${i}" tabindex="-1" aria-hidden="true">${s.n}</button>`).join('');
-$('route').innerHTML='<button class="round" id="prev" aria-label="Previous"><i class="ti ti-arrow-left"></i></button>'
- +[{n:'Home',c:'#ffd9a0'},...S].map((s,i)=>`<button class="stop" style="--c:${s.c}" data-go="${i-1}" aria-label="${s.n}"></button>`).join('')
- +'<button class="round" id="next" aria-label="Next"><i class="ti ti-arrow-right"></i></button>';
-const labs=[...document.querySelectorAll('.lab')];
-
-const orb=()=>look==='orbit'||look==='glass';
-let look='glass',cur=-1,paused=false,back=null,resetCam=()=>{},snap=()=>{};
-const calm=matchMedia('(prefers-reduced-motion:reduce)');
-function go(i,focus){
-  i=Math.max(-1,Math.min(S.length-1,i));
-  if(i>=0&&cur<0)back=document.activeElement;
-  cur=i;
-  site.classList.toggle('open',i>=0);
-  document.querySelectorAll('nav button,.stop').forEach(b=>b.setAttribute('aria-current',+b.dataset.go===i));
-  $('prev').disabled=i<0;$('next').disabled=i===S.length-1;
-  if(i>=0){const s=S[i];
-    const chip=v=>v.map(x=>`<li>${x}</li>`).join('');
-    /* each row is the same skills twice, so it can loop without a gap */
-    const row=(v,b)=>`<div class="row${b?' back':''}"><ul>${chip(v)}</ul><ul aria-hidden="true">${chip(v)}</ul></div>`;
-    $('body').innerHTML=`<div class="ph"><h2>${s.n}</h2><p class="lead">${s.lead}</p></div><div class="scroll" id="scroll">`+
-     (i===7?SK.map(([n,ic,c,v])=>`<div class="kit" style="--c:${c}"><h3><i class="ti ti-${ic}" aria-hidden="true"></i>${n}</h3>${row(v.filter((_,k)=>k%2<1))}${row(v.filter((_,k)=>k%2),1)}</div>`).join('')
-     :`<ul style="--c:${s.c}">`+s.li.map(l=>`<li${l[3]?' class="todo"':''}><i class="ti ti-${l[0]}" aria-hidden="true"></i><div><h3>${l[1]}</h3><p>${l[2]}</p></div></li>`).join('')+'</ul>')
-     +`</div><button class="round more" id="more" aria-label="Show more" tabindex="-1"><i class="ti ti-chevron-down" aria-hidden="true"></i></button>`
-     +(s.page?`<button class="full" id="full">${s.page}<i class="ti ti-arrow-right" aria-hidden="true"></i></button>`:'');
-    document.querySelectorAll('.row').forEach(q=>q.style.setProperty('--t',q.firstChild.offsetWidth/13+'s'));
-    $('scroll').onscroll=ends;ends();if(focus)$('panel').focus({preventScroll:true});
-  }else if(focus&&back?.isConnected)back.focus({preventScroll:true});
-}
-/* fade the last line and show an arrow only while something is still hidden below */
-function ends(){const b=$('scroll');if(b)$('body').classList.toggle('below',b.scrollHeight-b.clientHeight-b.scrollTop>6)}
-new ResizeObserver(ends).observe($('panel'));
-document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.go!=null)go(+b.dataset.go,e.detail===0);
-  else if(b.id==='close'||b.id==='home')go(-1,true);
-  else if(b.id==='more')$('scroll').scrollBy({top:$('scroll').clientHeight*.75,behavior:calm.matches?'auto':'smooth'});
-  else if(b.id==='full')b.textContent='This page comes with the real build';
-  else if(b.id==='prev')go(cur-1);else if(b.id==='next')go(cur+1);
-  else if(b.id==='pause'){paused=!paused;site.classList.toggle('still',paused);b.setAttribute('aria-label',paused?'Play the planets':'Pause the planets');b.firstChild.className='ti ti-player-'+(paused?'play':'pause')}
-});
-addEventListener('keydown',e=>{
-  if(e.key==='Escape')go(-1,true);
-  if(look==='flyby'||cur>=0){const k=ORDER.indexOf(cur),d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(d&&k>=0&&ORDER[k+d]!=null)go(ORDER[k+d])}
-});
-
-let gl;try{gl=new THREE.WebGLRenderer({canvas:$('sky'),antialias:true})}catch(e){$('sky').insertAdjacentHTML('afterend','<p class="nogl">The planets need WebGL. The menu above still works.</p>')}
-if(gl){
-const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=h=>new THREE.Color(h),cv=$('sky');
-const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,400);
-gl.setPixelRatio(Math.min(devicePixelRatio,2));
-const NOISE=`
-float h(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
-float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
- return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
-float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}`;
-const VS='varying vec3 O,N,W;void main(){O=normalize(position);N=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);W=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
-const FS=NOISE+`
-varying vec3 O,N,W;uniform vec3 a,b,c,d,L;uniform float kind,style,t,hot,dim;
-vec3 surf(vec3 p){
- float n=fbm(p*2.2+3.);
- if(kind<.5){float y=p.y*5.+fbm(vec3(p.x*2.5,p.y*7.,p.z*2.5)+t*.05)*2.4;float s=.5+.5*sin(y*2.1);
-  vec3 k=mix(a,b,smoothstep(.15,.75,s));k=mix(k,c,smoothstep(.72,.98,s)*.85);
-  vec3 q=p-normalize(vec3(.62,-.28,.73));q.y*=1.9;float g=length(q);k=mix(k,d,smoothstep(.34,.2,g)*.9);return k;}
- if(kind<1.5){float e=fbm(p*1.7+9.);vec3 k=mix(a,b,smoothstep(.3,.5,e));k=mix(k,c,smoothstep(.505,.53,e));k=mix(k,d*.62,smoothstep(.6,.72,e));
-  k=mix(k,vec3(.96),smoothstep(.8,.9,abs(p.y)+n*.12));float cl=fbm(vec3(p.x*2.,p.y*4.5,p.z*2.)+vec3(t*.03,4.,1.));return mix(k,vec3(1.),smoothstep(.54,.68,cl)*.88);}
- if(kind<2.5){float y=p.y*9.+n*1.1;float s=.5+.5*sin(y);vec3 k=mix(a,b,s);return mix(k,c,smoothstep(.55,.9,.5+.5*sin(y*.43+1.))*.7);}
- if(kind<3.5){float e=fbm(p*2.4+n);vec3 k=mix(a,b,smoothstep(.42,.47,e));k=mix(k,c,smoothstep(.55,.62,e));k=mix(k,d,smoothstep(.68,.74,e));return mix(k,vec3(1.,.98,.94),smoothstep(.84,.88,abs(p.y)+n*.1));}
- if(kind<4.5){float r=1.-abs(2.*fbm(p*2.3)-1.);vec3 k=mix(a,b,smoothstep(.55,.95,r));k=mix(k,c,smoothstep(.52,.7,fbm(p*4.+20.))*.7);return k;}
- return mix(a,b,n);}
-void main(){
- vec3 n=normalize(N),v=normalize(cameraPosition-W),l=normalize(L);
- float nv=max(dot(n,v),0.),nl=dot(n,l),f=pow(1.-nv,3.);vec3 col=surf(normalize(O));
- float day=smoothstep(-.18,.55,nl);
- if(style<.5){day=mix(day,smoothstep(-.02,.06,nl)*.62+smoothstep(.42,.5,nl)*.38,.55);}
- vec3 lit=col*(day*1.12)+col*(style<.5?vec3(.36,.29,.58):vec3(.16,.13,.34))*(1.-day);
- if(kind<.2)lit+=vec3(.5,.13,.02)*smoothstep(.45,1.,nl);
- lit+=c*f*(.12+.85*smoothstep(-.3,.5,nl));
- if(style>1.5){
-  vec3 r=refract(-v,n,.72);vec3 o=normalize(O);vec3 core=mix(surf(normalize(o+r*.3)),surf(normalize(o.yzx+r*.6)),.3);
-  float rim=pow(1.-nv,2.2);
-  lit=core*(.42+.5*day)*(1.-rim*.45)+mix(b,c,.35)*rim*.85;
-  vec3 q=normalize(mat3(viewMatrix)*n);float sp=pow(max(dot(q,normalize(vec3(-.4,.5,.77))),0.),190.);
-  float win=smoothstep(.93,.96,dot(q,normalize(vec3(-.52,.62,.59))));
-  lit+=vec3(1.)*(sp*.9+win*.2)+c*pow(max(dot(n,normalize(vec3(.5,.3,-.75))),0.),3.)*.55;
- }
- lit=lit*(1.+hot*.12)*(1.-dim*.62)+mix(mix(b,c,.6),vec3(1.),.35)*hot*pow(1.-nv,2.)*.75;
- gl_FragColor=vec4(pow(lit,vec3(1./1.12)),1.);}`;
-const HOT=['#7a1f3d','#e8613c','#ffc27a','#5a1036'];
-const PAL=[['#0f5c56','#3fb98a','#dcf5ac','#0c4650'],['#123a86','#2f86c9','#7cc48c','#d8c48a'],['#8f7fd6','#e8dcff','#ffd9c2','#ffffff'],['#1c6f86','#f0c48f','#e07f62','#8c4668'],['#a8386b','#ff8f9d','#ffd3b8','#ffffff'],['#9cc9ea','#ffffff','#d8f0ff','#ffffff'],HOT];
-const RAD=[.86,.74,.68,.7,.62,.62,.84],ORB=[5.1,9.9,9.9,12.8,12.8,12.8,5.1],SPD=[.065,.045,.045,.035,.035,.035,.065],A0=[5.75,1.75,4.89,2.25,4.42,6.72,2.61],BELT=7.5;
-const ball=new THREE.SphereGeometry(1,96,64),mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);p.add(o);return o};
-const pal=i=>{const o={kind:{value:i===6?0:i||.4},style:{value:0},t:{value:0},hot:{value:0},dim:{value:0},L:{value:V(1)}};['a','b','c','d'].forEach((k,j)=>o[k]={value:C(PAL[i][j])});return o};
-const P=S.slice(0,7).map((s,i)=>{const g=new THREE.Group();scene.add(g);const u=pal(i),m=mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),g);
-  m.rotation.z=[.35,.4,.1,.3,-.2,0,.12][i];m.userData.i=i;return{g,m,u,a:A0[i]||0,w:0,r:RAD[i],s:1,h:0,hv:0}});
-/* WASP-121 b is stretched towards its star */
-P[6].m.scale.set(1.1,1,1);
-/* rings set like lines of text */
-const ring=mesh(new THREE.RingGeometry(1.35,2.35,160,1),new THREE.ShaderMaterial({transparent:true,side:2,depthWrite:false,uniforms:{dim:P[2].u.dim},vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
- fragmentShader:NOISE+'uniform float dim;varying vec2 q;void main(){float r=(length(q)-1.35),e=smoothstep(0.,.03,r)*smoothstep(1.,.96,r);float k=.35+.65*ns(vec3(r*26.,1.,2.));float gap=smoothstep(.0,.02,abs(r-.62)-.045);gl_FragColor=vec4(mix(vec3(.72,.62,.98),vec3(1.,.88,.8),ns(vec3(r*9.,4.,1.))),e*k*gap*.88*(1.-dim*.6));}'}),P[2].g);
-ring.rotation.set(-1.22,.32,0);
-/* moons: one for travel, four for the people */
-const moons=[];[[3,1.75,.2,'#ffe3bd'],[4,1.6,.15,'#ffe0c9'],[4,2,.19,'#c9b8ff'],[4,2.45,.14,'#9fe0d8'],[4,2.8,.17,'#ffb0c4']].forEach(([p,d,r,c],j)=>{const u=pal(4);u.a.value=C(c).multiplyScalar(.7);u.b.value=C(c);u.c.value=C('#ffffff');moons.push({m:mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),P[p].g),p,d,r,u,o:j*1.9})});
-const gc=document.createElement('canvas');gc.width=gc.height=256;{const x=gc.getContext('2d'),g=x.createRadialGradient(128,128,20,128,128,128);g.addColorStop(0,'rgba(255,190,120,.75)');g.addColorStop(.35,'rgba(255,150,110,.2)');g.addColorStop(1,'rgba(255,140,120,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}
-const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));glow.scale.setScalar(4.6);
-/* Contact is Voyager 1 in glass: a clear dish, frosted body, warm light inside and the golden record */
-scene.add(new THREE.AmbientLight('#a79cff',.25));const key=new THREE.DirectionalLight('#ffffff',.9);key.position.set(-5,8,7);scene.add(key);
-const sat=new THREE.Group(),satMats=[];P[5].g.add(sat);P[5].m.visible=false;
-{/* a small studio of soft lights, only there to be reflected in the glass */
- const st=new THREE.Scene(),box=(c,k,w,h,x,y,z)=>{const o=mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:C(c).multiplyScalar(k),side:2}),st);o.position.set(x,y,z);o.lookAt(0,0,0)};
- mesh(new THREE.SphereGeometry(30,24,16),new THREE.MeshBasicMaterial({color:'#2b1a6e',side:1}),st);
- box('#ffffff',7,9,4,-5,11,7);box('#ffffff',4,1.6,16,-13,1,5);box('#9fd8ff',3.5,3,14,13,3,2);box('#ff9fd0',3,12,3,3,-11,4);box('#ffc27a',4,8,5,2,2,-13);box('#c9b8ff',2,14,2,0,4,14);
- const pm=new THREE.PMREMGenerator(gl),env=pm.fromScene(st,.02).texture;pm.dispose();
- const keep=m=>{m.envMap=env;m.userData.e=m.envMapIntensity;satMats.push(m);return m};
- /* glass gets denser at its edges and wherever it catches light, which plain opacity can't do */
- const glass=(c,o,rough,edge,x)=>{const m=keep(new THREE.MeshPhysicalMaterial({color:c,transparent:true,opacity:o,roughness:rough,metalness:0,clearcoat:1,clearcoatRoughness:.04,iridescence:.75,iridescenceIOR:1.5,iridescenceThicknessRange:[180,420],envMapIntensity:1.15,depthWrite:false,...x}));
-  m.onBeforeCompile=q=>{q.fragmentShader=q.fragmentShader.replace('#include <output_fragment>',`float fz=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.2);outgoingLight=outgoingLight*vec3(.84,.8,1.12)+vec3(.78,.72,1.)*fz*${edge.toFixed(2)};diffuseColor.a=clamp(diffuseColor.a+fz*.75+dot(totalSpecular,vec3(.333))*.55,0.,1.);
-#include <output_fragment>`)};m.customProgramCacheKey=()=>'g'+edge;return m};
- const clear=glass('#a7a2ff',.24,.06,.6,{side:2}),frost=glass('#b9a6ff',.46,.42,.5),lens=glass('#4aa8ff',.7,.03,.7),smoke=glass('#7a62d8',.38,.28,.5);
- const steel=keep(new THREE.MeshPhysicalMaterial({color:'#efeaff',metalness:1,roughness:.16,envMapIntensity:1.3})),gold=keep(new THREE.MeshPhysicalMaterial({color:'#ffd06a',metalness:.75,roughness:.2,envMapIntensity:1.5,clearcoat:1,emissive:'#6b3d00'}));
- const warm=new THREE.MeshBasicMaterial({color:'#ffcf8a'});
- const add=(g,m,x=0,y=0,z=0)=>{const o=mesh(g,m,sat);o.position.set(x,y,z);return o};
- const rod=(a,b,w,m=steel)=>{const p=V(...a),q=V(...b),o=add(new THREE.CapsuleGeometry(w,p.distanceTo(q),6,12),m);o.position.copy(p).lerp(q,.5);o.quaternion.setFromUnitVectors(V(0,1,0),q.sub(p).normalize());return o};
- const soft=(w,h,d,b)=>{const p=new THREE.Shape(),x=w/2-b,y=h/2-b,k=b*.9;p.moveTo(-x+k,-y);p.lineTo(x-k,-y);p.quadraticCurveTo(x,-y,x,-y+k);p.lineTo(x,y-k);p.quadraticCurveTo(x,y,x-k,y);p.lineTo(-x+k,y);p.quadraticCurveTo(-x,y,-x,y-k);p.lineTo(-x,-y+k);p.quadraticCurveTo(-x,-y,-x+k,-y);return new THREE.ExtrudeGeometry(p,{depth:d-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:8,curveSegments:12}).translate(0,0,-d/2+b)};
- const halo=(k,x,y,z)=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:glow.material.map,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,opacity:.8}));o.scale.setScalar(k);o.position.set(x,y,z);sat.add(o)};
- /* dish: one thick pane of glass with a rounded lip, etched rings and ribs */
- const R=1.38,dz=q=>.46*q*q/(R*R)-.3,pr=[];for(let i=0;i<=28;i++){const q=R*i/28;pr.push(new THREE.Vector2(q,dz(q)))}for(let i=1;i<8;i++){const a=i/8*Math.PI;pr.push(new THREE.Vector2(R+Math.sin(a)*.045,dz(R)-.045+Math.cos(a)*.045))}for(let i=28;i>=0;i--){const q=R*i/28;pr.push(new THREE.Vector2(q,dz(q)-.09))}
- add(new THREE.LatheGeometry(pr,96).rotateX(Math.PI/2),clear);
- add(new THREE.TorusGeometry(R+.01,.03,14,120),steel,0,0,dz(R)-.04);
- const etch=new THREE.MeshBasicMaterial({color:'#e9e4ff',transparent:true,opacity:.38,depthWrite:false});
- [.46,.78,1.09].forEach(q=>add(new THREE.TorusGeometry(q,.006,6,90),etch,0,0,dz(q)+.012));
- for(let i=0;i<16;i++){const a=i/16*6.2832,pts=[];for(let k=0;k<8;k++){const q=.3+(R-.34)*k/7;pts.push(V(Math.cos(a)*q,Math.sin(a)*q,dz(q)+.01))}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.004,5),etch)}
- /* feed horn and the small mirror it faces */
- add(new THREE.CylinderGeometry(.1,.2,.34,40).rotateX(Math.PI/2),gold,0,0,-.13);add(new THREE.SphereGeometry(.07,24,16),warm,0,0,.06);halo(.7,0,0,.08);
- add(new THREE.SphereGeometry(.27,48,24,0,6.2832,0,1.15).rotateX(Math.PI/2),frost,0,0,.86);add(new THREE.TorusGeometry(.246,.018,10,60),steel,0,0,.97);
- [0,1,2].forEach(i=>{const a=i*2.0944+.5;rod([Math.cos(a)*1.05,Math.sin(a)*1.05,dz(1.05)],[Math.cos(a)*.24,Math.sin(a)*.24,.96],.014)});
- /* body: ten-sided frosted ring around a warm light */
- const deca=new THREE.Shape();for(let i=0;i<10;i++){const a=(i+.5)*.62832;deca[i?'lineTo':'moveTo'](Math.cos(a)*.74,Math.sin(a)*.74)}deca.closePath();
- add(new THREE.ExtrudeGeometry(deca,{depth:.36,bevelEnabled:true,bevelSize:.07,bevelThickness:.07,bevelSegments:6}).translate(0,0,-1.02),frost);
- [-1.09,-.59].forEach(z=>add(new THREE.TorusGeometry(.7,.016,10,80),steel,0,0,z));
- add(new THREE.SphereGeometry(.24,32,24),warm,0,0,-.84);halo(1.9,0,0,-.84);
- add(new THREE.CylinderGeometry(.3,.52,.3,48).rotateX(Math.PI/2),smoke,0,0,-.44);
- /* the golden record, held off the side that faces you */
- const c=document.createElement('canvas');c.width=c.height=512;const k=c.getContext('2d');k.fillStyle='#ffd58a';k.fillRect(0,0,512,512);for(let q=74;q<246;q+=5){k.strokeStyle=q%3?'#c98a2c':'#fff0c4';k.lineWidth=q%4?1.3:2.4;k.beginPath();k.arc(256,256,q,0,7);k.stroke()}k.fillStyle='#fff3cf';k.beginPath();k.arc(256,256,62,0,7);k.fill();k.strokeStyle='#9a6418';k.lineWidth=4;k.stroke();
- k.lineWidth=5;for(let i=0;i<14;i++){const a=i*.4488+(i%3)*.12,L=26+i*7%30;k.beginPath();k.moveTo(256,256);k.lineTo(256+Math.cos(a)*L,256+Math.sin(a)*L);k.stroke()}
- const map=new THREE.CanvasTexture(c);map.anisotropy=8;const rec=add(new THREE.CircleGeometry(.56,72),keep(new THREE.MeshPhysicalMaterial({map,metalness:.35,roughness:.25,envMapIntensity:1.1,clearcoat:1,emissive:'#ffc24d',emissiveMap:map,emissiveIntensity:.6})),.9,0,-.84);rec.rotation.y=Math.PI/2;
- add(new THREE.CylinderGeometry(.56,.56,.035,72).rotateZ(Math.PI/2),gold,.88,0,-.84);add(new THREE.TorusGeometry(.56,.024,12,72).rotateY(Math.PI/2),gold,.89,0,-.84);
- /* magnetometer boom: three straight rails with a fine twist around them */
- const A=V(-.05,.62,-.9),B=V(-.45,2.85,-1.1),D=B.clone().sub(A),u=V(1,0,0).cross(D).normalize(),w=D.clone().cross(u).normalize(),on=(q,a)=>A.clone().addScaledVector(D,q).addScaledVector(u,Math.cos(a)*.075).addScaledVector(w,Math.sin(a)*.075);
- for(let i=0;i<3;i++){const a=i*2.0944;rod(on(0,a).toArray(),on(1,a).toArray(),.011);add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({length:49},(_,n)=>on(n/48,a+n/48*18.85))),160,.007,5),steel)}
- add(new THREE.SphereGeometry(.13,32,24),clear,...B.toArray());add(new THREE.SphereGeometry(.06,20,16),warm,...B.toArray());halo(.6,...B.toArray());
- /* power sources: frosted capsules with a warm rod inside */
- rod([-.45,-.5,-.86],[-1.15,-1.2,-1],.026);const ax=V(-1,-.85,-.15).normalize();[0,1,2].forEach(i=>{const p=V(-1.12,-1.17,-1).addScaledVector(ax,.24+i*.5),o=add(new THREE.CapsuleGeometry(.17,.2,12,32),smoke),n=add(new THREE.CapsuleGeometry(.05,.2,6,14),warm);[o,n].forEach(e=>{e.position.copy(p);e.quaternion.setFromUnitVectors(V(0,1,0),ax)});halo(.5,...p.toArray())});
- /* cameras */
- rod([.4,-.5,-.86],[1.05,-1.75,-1.05],.026);add(soft(.62,.42,.46,.1),frost,1.1,-1.95,-1.05);
- [[.96,.13],[1.26,.09]].forEach(([x,q])=>{add(new THREE.CylinderGeometry(q,q,.3,36,1,true).rotateX(Math.PI/2),steel,x,-1.95,-.74);add(new THREE.SphereGeometry(q*.94,32,20),lens,x,-1.95,-.62)});
- rod([.1,-.5,-1.05],[1.1,.9,-2.7],.009);rod([-.1,-.5,-1.05],[-.9,.9,-2.7],.009)}
-/* planets on the same orbit keep an equal distance, so they never bunch up */
-/* the star */
-const sun=new THREE.Group();scene.add(sun);const sm=new THREE.ShaderMaterial({uniforms:{t:{value:0},dim:{value:0}},vertexShader:VS,fragmentShader:NOISE+'varying vec3 O,N,W;uniform float t,dim;void main(){float n=fbm(O*3.4+vec3(0.,t*.12,0.)),g=fbm(O*8.+n*2.);float nv=max(dot(normalize(N),normalize(cameraPosition-W)),0.);vec3 k=mix(vec3(1.,.52,.22),vec3(1.,.8,.48),smoothstep(.3,.62,n));k=mix(k,vec3(1.,.95,.8),smoothstep(.45,.75,g)*.7);k=mix(vec3(1.,.48,.32),k,smoothstep(0.,.55,nv));gl_FragColor=vec4(k*(1.-dim*.5),1.);}'});
-mesh(ball,sm,sun);sun.add(glow);
-
-/* stars */
-{const n=2200,p=new Float32Array(n*3),z=new Float32Array(n),k=new Float32Array(n);for(let i=0;i<n;i++){const v=V().randomDirection().multiplyScalar(150+Math.random()*60);p.set([v.x,v.y,v.z],i*3);z[i]=.8+Math.pow(Math.random(),9)*3.6;k[i]=Math.random()}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('z',new THREE.BufferAttribute(z,1));g.setAttribute('k',new THREE.BufferAttribute(k,1));
- const o=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{d:{value:gl.getPixelRatio()}},vertexShader:'attribute float z,k;varying float q;uniform float d;void main(){q=k;gl_PointSize=z*d*1.25;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float q;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(mix(vec3(.72,.78,1.),vec3(1.,.86,.8),q),smoothstep(.5,.15,r)*(.35+.6*q));}'}));o.frustumCulled=false;scene.add(o)}
-/* orbits and chart ticks */
-const line=(pts,c,o)=>{const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));return l};
-const circ=r=>Array.from({length:240},(_,i)=>V(Math.cos(i/120*Math.PI)*r,0,Math.sin(i/120*Math.PI)*r));
-const orbits=new THREE.Group();scene.add(orbits);new Set(ORB).forEach(r=>{const l=line(circ(r),'#cfc6ff',.15);l.userData.r=r;orbits.add(l)});
-/* the ring of light that opens around whatever you point at */
-const rc=document.createElement('canvas');rc.width=rc.height=256;{const x=rc.getContext('2d'),g=x.createRadialGradient(128,128,60,128,128,128);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.34,'rgba(255,255,255,.3)');g.addColorStop(.5,'rgba(255,255,255,.14)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);x.strokeStyle='#fff';x.lineWidth=3.5;x.beginPath();x.arc(128,128,86,0,7);x.stroke()}
-const rt=new THREE.CanvasTexture(rc),rings=P.map((q,i)=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:rt,color:C(S[i].c).lerp(C('#ffffff'),.4),transparent:true,depthWrite:false,opacity:0}));scene.add(o);return o});
-/* the tool belt: a fine band of dust, tinted in five stretches, one for each group of skills */
-const belt=new THREE.Group(),dust=new THREE.MeshBasicMaterial({transparent:true,opacity:.8}),grow={value:1};
-dust.onBeforeCompile=q=>{q.uniforms.grow=grow;q.vertexShader='uniform float grow;\n'+q.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position*grow;')};scene.add(belt);
-{const n=3200,m=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),dust,n),o=new THREE.Object3D(),k=C('#7466b4'),g=()=>(Math.random()+Math.random()+Math.random())/1.5-1;
- for(let i=0;i<n;i++){const a=i/n*6.2832,q=BELT+g()*.42;o.position.set(Math.cos(a)*q,g()*.07,Math.sin(a)*q);o.scale.setScalar(.009+Math.random()*.015);o.updateMatrix();m.setMatrixAt(i,o.matrix);
-  const f=i/n*SK.length,j=f|0,e=Math.max(0,(f-j-.8)/.2);m.setColorAt(i,C(SK[j][2]).lerp(C(SK[(j+1)%SK.length][2]),e).lerp(k,.15))}m.frustumCulled=false;belt.add(m)}
-const beltAt=(a,o)=>o.set(Math.cos(a-belt.rotation.y)*BELT,0,Math.sin(a-belt.rotation.y)*BELT);belt.rotation.y=-.9;
-
-/* camera on critically damped springs: px py pz lx ly lz ox oy */
-const now=new Float64Array(8),vel=new Float64Array(8),to=new Float64Array(8);
-let sunR=2.25,az=.5,el=.56,vaz=0,W=1,H=1,asp=1,small=false,scrub=0,time=0,flow=1;
-const GAP=17,lineX=i=>(i+1)*GAP,up=V(0,1,0),tmp=V(),tp=V();
-function target(){
-  const T=Math.tan(17.5*Math.PI/180);let p=V(),l=V(),ox=0,oy=0;
-  if(look==='flyby'){const x=lineX(cur)+scrub;const d=small?(cur<0?20:29):13;p.set(x,.3,d);l.set(x,0,0);
-    ox=small?0:(cur<0?.2:-.24);oy=small?(cur<0?.24:-.225):0;
-  }else if(cur<0){const e=look==='chart'?1.5:small?Math.min(1.35,el+.45):el,hr=Math.max(20,W*.05)+(W<1100?320:390),fit=Math.max(17/(T*asp)*(small?1:(W<1100?.95:.83)*W/(W-hr)),look==='chart'?16.2/T:11/T);
-    const z=look==='chart'?0:az;p.set(Math.sin(z)*Math.cos(e),Math.sin(e),Math.cos(z)*Math.cos(e)).multiplyScalar(fit);
-    ox=small?0:hr/2/W;oy=small?.17:look==='chart'?.035:.03;
-  }else if(cur===7){const d=8.6/(T*asp)*(small?1:1.9);p.set(Math.sin(az)*.62,.78,Math.cos(az)*.62).multiplyScalar(d);ox=small?0:-.24;oy=small?-.24:0;
-  }else{const q=P[cur];l.copy(q.g.position);const r=q.r*q.s*(cur===5?(small?2.3:2):cur===2||cur===4?1.45:1);
-    const s=l.clone().negate().normalize(),side=V().crossVectors(up,s).normalize();
-    p.copy(s).multiplyScalar(.5).addScaledVector(side,.8).addScaledVector(up,look==='chart'?.9:.28).normalize().multiplyScalar(r*(small?9.5:6.6)).add(l);
-    ox=small?0:-.24;oy=small?-.24:0}
-  to.set([p.x,p.y,p.z,l.x,l.y,l.z,ox,oy]);
-}
-function step(dt){const w=look==='flyby'?6.2:5.2;for(let n=Math.ceil(dt/.008),h=dt/n;n--;)for(let i=0;i<8;i++){vel[i]+=((to[i]-now[i])*w*w-2*w*vel[i])*h;now[i]+=vel[i]*h}}
-snap=()=>{target();now.set(to);vel.fill(0)};
-resetCam=()=>{place(0);snap();cv.classList.add('cut');requestAnimationFrame(()=>requestAnimationFrame(()=>cv.classList.remove('cut')))};
-function size(){W=site.clientWidth;H=site.clientHeight;if(!W||!H)return;asp=W/H;small=W<=760;gl.setSize(W,H,false);cam.aspect=asp;place(0);snap()}
-function place(dt){
-  const fly=look==='flyby',ch=look==='chart',st=ch||look==='glass'?2:fly?1:0;
-  const still=paused||calm.matches;flow+=((still||cur>=0?0:1)-flow)*Math.min(1,dt*4);
-  
-  belt.rotation.y-=dt*.02*flow;orbits.visible=cur!==7;
-  P.forEach((q,i)=>{
-    if(held!==i){q.a+=(SPD[i]*flow*(ch?.6:1)*(hov===i&&cur<0?0:1)+q.w)*dt;q.w*=Math.exp(-dt*1.1)}
-    /* a quick spring, so the planet pops up and settles */
-    const on=hov===i&&cur<0?1:0;if(calm.matches){q.h=on;q.hv=0}else for(let n=0;n<4;n++){q.hv+=((on-q.h)*260-q.hv*21)*dt/4;q.h+=q.hv*dt/4}
-    const k=Math.max(0,Math.min(1,q.h)),dm=q.u.dim;q.u.hot.value=k;dm.value+=((hov>=0&&cur<0&&!on?1:0)-dm.value)*(1-Math.exp(-dt*9));
-    q.s=(small?1.5:1.15)*(1+q.h*.36);
-    const o=rings[i];o.visible=k>.01&&cur<0;o.material.opacity=k*.95;o.position.copy(q.g.position);o.scale.setScalar(q.r*q.s*2/.67*(i===2?2.3:i===5?1.9:1.2)*(.72+.28*q.h));
-    if(i===5){key.intensity=.9*(1-dm.value*.6)+k*.1;satMats.forEach(m=>m.envMapIntensity=m.userData.e*(1-dm.value*.6+k*.12))}
-    if(fly)q.g.position.set(lineX(i),0,0);
-    else q.g.position.set(Math.cos(q.a)*ORB[i],0,Math.sin(q.a)*ORB[i]);
-    q.g.scale.setScalar(q.r*q.s);q.m.rotation.x=ch?1.15:0;
-    q.g.visible=cur!==7;q.u.style.value=st;q.u.t.value=time;
-    if(fly)q.u.L.value.set(-.75,.45,.65);else q.u.L.value.copy(q.g.position).negate().setY(ch?5:1);
-    if(i===6){q.m.rotation.y=-Math.atan2(q.g.position.z,q.g.position.x);}
-    else if(!still)q.m.rotation.y+=dt*[.06,.07,.06,.08,.07,.2,0][i];
-  });
-  moons.forEach(o=>{const a=o.o+time*.5/o.d;o.m.position.set(Math.cos(a)*o.d,Math.sin(a+o.o)*.35,Math.sin(a)*o.d);o.m.scale.setScalar(o.r);o.u.style.value=st;o.u.dim.value=P[o.p].u.dim.value;o.u.hot.value=P[o.p].u.hot.value;o.u.L.value.copy(P[o.p].u.L.value)});
-  sunR+=((cur<0||cur===7?2.25:small?.01:1.2)-sunR)*(1-Math.exp(-dt*5));sun.position.set(fly?0:0,0,0);sun.scale.setScalar(fly?3.7:sunR);sun.visible=true;
-  sat.lookAt(cam.position);sat.rotateZ(-.5);sat.rotateY(-.95+Math.sin(time*.3)*.14);sat.rotateX(.1);
-  beltHot+=((hov===7&&cur<0?1:0)-beltHot)*(1-Math.exp(-dt*11));dust.color.setScalar(1+beltHot*.06);dust.opacity=.8+beltHot*.2-dimB*.5;grow.value=1+beltHot*1.5;belt.rotation.y-=dt*beltHot*.16*(paused||calm.matches?0:1);
-  dimB+=((hov>=0&&hov!==7&&cur<0?1:0)-dimB)*(1-Math.exp(-dt*9));sm.uniforms.dim.value=cur<0?Math.max(dimB,beltHot):0;glow.material.opacity=1-sm.uniforms.dim.value*.55;
-  orbits.children.forEach(l=>{const h=hov>=0&&hov<7&&cur<0&&ORB[hov]===l.userData.r;l.material.opacity+=((h?.7:hov>=0&&cur<0?.07:.15)-l.material.opacity)*(1-Math.exp(-dt*9))});
-  sm.uniforms.t.value=time;
-}
-/* one highlight for a planet, its name and its menu item, wherever the pointer is */
-let hov=-1,beltHot=0,dimB=0;const light=i=>{if(i===hov)return;hov=i;document.querySelectorAll('.lab,nav button').forEach(b=>b.classList.toggle('on',+b.dataset.go===i))};
-for(const box of[$('labels'),$('nav')]){const on=e=>e.pointerType!=='touch'&&light(+(e.target.closest('[data-go]')?.dataset.go??-1));
- box.addEventListener('pointerover',on);box.addEventListener('pointerleave',()=>light(-1));box.addEventListener('focusin',e=>e.target.matches(':focus-visible')&&light(+e.target.dataset.go));box.addEventListener('focusout',()=>light(-1))}
-cv.addEventListener('pointerleave',()=>light(-1));
-/* pointer */
-const ray=new THREE.Raycaster(),pt=new THREE.Vector2(),plane=new THREE.Plane(up,0);let held=-1,down=null;
-const aim=e=>{const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/W*2-1,1-(e.clientY-r.top)/H*2);ray.setFromCamera(pt,cam)};
-const hit=e=>{aim(e);let best=-1,bd=1e9;P.forEach((q,i)=>{const d=ray.ray.distanceToPoint(q.g.position),z=q.g.position.distanceTo(cam.position);if(d<Math.max(q.r*q.s*1.15,z*(small?.035:.018))&&z<bd){bd=z;best=i}});return best};
-const onBelt=e=>{aim(e);return cur<0&&ray.ray.intersectPlane(plane,tmp)&&Math.abs(Math.hypot(tmp.x,tmp.z)-BELT)<.85};
-const angAt=e=>{aim(e);return ray.ray.intersectPlane(plane,tmp)?Math.atan2(tmp.z,tmp.x):0};
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const i=hit(e);down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:e.timeStamp,i,moved:false,v:0};vaz=0;
-  if((look==='chart'||look==='glass')&&cur<0&&i>=0){held=i;P[i].w=0;down.off=P[i].a-angAt(e);down.v=0}cv.classList.add('grab')});
-cv.addEventListener('pointermove',e=>{
-  if(!down){const h=hit(e),b=h<0&&onBelt(e);cv.classList.toggle('hot',cur<0&&h>=0||b);if(e.pointerType!=='touch')light(cur<0?(b?7:h):-1);return}
-  const dx=e.clientX-down.lx,dy=e.clientY-down.ly,dt=Math.max(.004,(e.timeStamp-down.t)/1000);
-  if(!down.moved&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)return;
-  down.moved=true;down.lx=e.clientX;down.ly=e.clientY;down.t=e.timeStamp;
-  if(held>=0){let n=angAt(e)+down.off,q=P[held],da=Math.atan2(Math.sin(n-q.a),Math.cos(n-q.a));q.a+=da;down.v=down.v*.6+da/dt*.4}
-  else if(look==='flyby'){const k=2*13*.315*asp/W;scrub-=dx*k*((cur<0&&scrub<0)||(cur===5&&scrub>0)?.3:1);down.v=down.v*.6+dx/dt*.4}
-  else if(orb()&&cur<0){az-=dx*.0055;el=Math.max(.1,Math.min(1.35,el+dy*.004));down.v=-dx*.0055/dt;target();now.set(to);vel.fill(0)}
-});
-const lift=e=>{if(!down)return;const d=down,was=held;down=null;cv.classList.remove('grab');const fresh=e.timeStamp-d.t<90;
-  if(held>=0){if(d.moved&&fresh)P[held].w=Math.max(-7,Math.min(7,d.v));held=-1}
-  if(!d.moved){if(e.type==='pointerup'){if(look==='flyby'&&cur<0)go(0);else if(d.i>=0&&look!=='flyby')go(d.i);else if(onBelt(e)){go(7)}else go(-1)}}
-  else if(look==='flyby'){const end=scrub-(fresh?d.v*.12*.02:0);const n=end>GAP*.12?1:end<-GAP*.12?-1:0;scrub=0;go(cur+n)}
-  else if(orb()&&was<0&&fresh&&!calm.matches)vaz=Math.max(-4,Math.min(4,d.v))};
-cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
-let wheelAt=0;cv.addEventListener('wheel',e=>{if(look!=='flyby')return;e.preventDefault();const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;const quiet=e.timeStamp-wheelAt>140;wheelAt=e.timeStamp;if(quiet&&Math.abs(d)>3)go(cur+Math.sign(d))},{passive:false});
-
-let last=0;
-function frame(ms){
-  requestAnimationFrame(frame);
-  const dt=Math.min(.05,(ms-last)/1000||0);last=ms;if(!paused&&!calm.matches)time+=dt;
-  if(vaz&&!down){az+=vaz*dt;vaz*=Math.exp(-dt*2.2);if(Math.abs(vaz)<.002)vaz=0}
-  place(dt);target();if(calm.matches){now.set(to);vel.fill(0)}else step(dt);
-  cam.position.set(now[0],now[1],now[2]);cam.up.set(0,1,0);if(look==='chart'&&cur<0)cam.up.set(0,.2,-1).normalize();cam.lookAt(now[3],now[4],now[5]);
-  cam.setViewOffset(W,H,-now[6]*W,-now[7]*H,W,H);cam.updateMatrixWorld();
-  gl.setClearColor(getComputedStyle(root).getPropertyValue('--bg').trim());gl.render(scene,cam);
-  const put=[];if(cur<0)[...P,0].forEach((q,i)=>{if(q)tp.copy(q.g.position);else beltAt(0,tp);const z=tp.distanceTo(cam.position);tp.project(cam);const r=(q?q.r*(small?1.5:1.15)*(i===5?2.2:1.06):.3)/z/.315*H/2,b=labs[i];
-    const x=(tp.x+1)/2*W,y=Math.min(H-46,(1-tp.y)/2*H+r);const w=b.offsetWidth;b.style.translate=`${Math.round(Math.max(4,Math.min(W-w-4,x-w/2))*10)/10}px ${Math.round(y*10)/10}px`;
-    /* two labels never sit on top of each other: the later one steps aside */
-    const cx=x-w/2,clash=hov!==i&&put.some(o=>Math.abs(o.y-y)<26&&cx<o.x+o.w+4&&o.x<cx+w+4);b.style.opacity=clash?0:'';if(!clash)put.push({x:cx,y,w})});
-}
-new ResizeObserver(size).observe(site);size();requestAnimationFrame(frame);
-}
-$('hint').textContent='Drag to look around, or fling a planet';go(-1);
-}
-</script>
 </body>
 </html>
