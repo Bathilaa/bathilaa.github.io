@@ -94,7 +94,7 @@ function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;asp=W/H;gl
 function place(dt){
   const still=paused||calm.matches;flow+=((still||cur>=0?0:1)-flow)*Math.min(1,dt*4);
   for(let i=0;i<turn.length;i++)turn[i]*=Math.exp(-dt*1.7);
-  dust.userData.in=ease(part(3.3,1.5));cloud.o.visible=!on||born<END;cloud.u.b.value=born;cloud.u.px.value=H*gl.getPixelRatio()/.63*(phone?1.7:1.1);HOME.forEach((i,k)=>cloud.u.at.value[k]=P[i].a);
+  dust.userData.in=ease(part(3.3,1.5));band.visible=born>3.3;cloud.o.visible=!on||born<END;cloud.u.b.value=born;cloud.u.px.value=H*gl.getPixelRatio()/.63*(phone?1.7:1.1);HOME.forEach((i,k)=>cloud.u.at.value[k]=P[i].a);
   beltY-=dt*(.02*flow+turn[TOOLS]*.35);orbits.visible=cur!==TOOLS;belt.rotation.y=beltY;
   P.forEach((q,i)=>{
     if(held!==i){q.a+=(SPD[i]*flow*(hov===i&&cur<0?0:1)+q.w)*dt;q.w*=Math.exp(-dt*1.1)}
@@ -160,7 +160,7 @@ function frame(ms){
   const gap=ms-last,dt=Math.min(.05,gap/1000||0);last=ms;if(!paused&&!calm.matches)time+=dt;
   if(sat)fit(gap);
   if(vaz&&!down){az+=vaz*dt;vaz*=Math.exp(-dt*2.2);if(Math.abs(vaz)<.002)vaz=0}
-  if(on)born+=dt*rate;else return;
+  if(on)born+=Math.min(.1,gap/1000||0)*rate;else return;
   if(!down)el+=(Math.max(.1,Math.min(1.35,el))-el)*(1-Math.exp(-dt*10));
   place(dt);target();if(calm.matches){now.set(to);vel.fill(0)}else step(dt);
   look();gl.render(scene,cam);
