@@ -4,7 +4,7 @@ const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path
 const root=path.join(__dirname,'..'),types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',json:'application/json'};
 const file=u=>{let f=path.join(root,decodeURIComponent(u.split(/[?#]/)[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');return f};
 const server=http.createServer((q,s)=>{const f=file(q.url),ok=fs.existsSync(f);s.writeHead(ok?200:404,{'content-type':types[path.extname(ok?f:'.html').slice(1)]||'text/plain'});s.end(fs.readFileSync(ok?f:path.join(root,'404.html')))});
-const PAGES=['/','/projects/','/research/','/404.html'],IDS=['about','projects','research','tools','people','contact'];
+const PAGES=['/','/projects/','/research/','/404.html'],IDS=['about','projects','research','tools','organisations','people','contact'];
 const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes(only))return;try{await f();results.push(1);console.log('ok   '+n)}catch(e){results.push(0);console.log('FAIL '+n+'\n     '+String(e.message).split('\n').slice(0,6).join('\n     '))}};
 (async()=>{
   await new Promise(r=>server.listen(0,r));const base='http://localhost:'+server.address().port;
@@ -58,7 +58,7 @@ const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes
     for(const id of IDS.slice(1)){await p.mouse.wheel(0,100);await gap();assert.equal(await at(),id)}
     await p.mouse.wheel(0,100);await gap();assert.equal(await at(),'contact');
     await swipe(-1,1000);assert.equal(await at(),'people');await gap();
-    for(const id of[...IDS.slice(0,4).reverse(),'']){await p.mouse.wheel(0,-100);await gap();assert.equal(await at(),id)}
+    for(const id of[...IDS.slice(0,5).reverse(),'']){await p.mouse.wheel(0,-100);await gap();assert.equal(await at(),id)}
     assert.deepEqual(p.bad,[]);await p.context().close()});
 
   await test('scrolling on a phone reads the panel first, then moves on',async()=>{

@@ -1,5 +1,5 @@
 /* The interactive sky: a small solar system that works as the menu.
-   Planet order everywhere: 0 About, 1 Projects, 2 Research, 3 People, 4 Contact (Voyager 1). 5 is the Tool belt.
+   Planet order everywhere: 0 About, 1 Projects, 2 Research, 3 People, 4 Contact (Voyager 1), 5 Organisations. 6 is the Tool belt.
    startSky returns {open(i), light(i), pause(on)}. It throws if WebGL is missing, and the page then stays a normal scrolling page. */
 function startSky({canvas:cv,box,labs,colors,tints,onOpen,onLight}){
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=h=>new THREE.Color(h);
@@ -24,6 +24,7 @@ vec3 surf(vec3 p){
   vec3 q=p-normalize(vec3(.62,-.28,.73));q.y*=1.9;float g=length(q);k=mix(k,d,smoothstep(.34,.2,g)*.9);return k;}
  if(kind<1.5){float e=fbm(p*1.7+9.);vec3 k=mix(a,b,smoothstep(.3,.5,e));k=mix(k,c,smoothstep(.505,.53,e));k=mix(k,d*.62,smoothstep(.6,.72,e));
   k=mix(k,vec3(.96),smoothstep(.8,.9,abs(p.y)+n*.12));float cl=fbm(vec3(p.x*2.,p.y*4.5,p.z*2.)+vec3(t*.03,4.,1.));return mix(k,vec3(1.),smoothstep(.54,.68,cl)*.88);}
+ if(kind<2.5){float y=p.y*9.+n*1.1;float s=.5+.5*sin(y);vec3 k=mix(a,b,s);return mix(k,c,smoothstep(.55,.9,.5+.5*sin(y*.43+1.))*.7);}
  if(kind<4.5){float r=1.-abs(2.*fbm(p*2.3)-1.);vec3 k=mix(a,b,smoothstep(.55,.95,r));k=mix(k,c,smoothstep(.52,.7,fbm(p*4.+20.))*.7);return k;}
  return mix(a,b,n);}
 void main(){
@@ -39,14 +40,18 @@ void main(){
  lit=lit*(1.+hot*.12)*(1.-dim*.62)+mix(mix(b,c,.6),vec3(1.),.35)*hot*pow(1.-nv,2.)*.75;
  gl_FragColor=vec4(pow(lit,vec3(1./1.12)),1.);}`;
 const HOT=['#7a1f3d','#e8613c','#ffc27a','#5a1036'];
-const PAL=[['#123a86','#2f86c9','#7cc48c','#d8c48a'],['#0f5c56','#3fb98a','#dcf5ac','#0c4650'],HOT,['#a8386b','#ff8f9d','#ffd3b8','#ffffff'],['#9cc9ea','#ffffff','#d8f0ff','#ffffff']],KIND=[1,.4,0,4,5];
-const RAD=[.86,.86,.86,.68,.62],ORB=[5.1,9.9,9.9,12.8,12.8],SPD=[.065,.045,.045,.035,.035],A0=[5.75,1.75,4.6,3.2,6.72],BELT=7.5,TOOLS=5;
+const PAL=[['#123a86','#2f86c9','#7cc48c','#d8c48a'],['#0f5c56','#3fb98a','#dcf5ac','#0c4650'],HOT,['#a8386b','#ff8f9d','#ffd3b8','#ffffff'],['#9cc9ea','#ffffff','#d8f0ff','#ffffff'],['#8f7fd6','#e8dcff','#ffd9c2','#ffffff']],KIND=[1,.4,0,4,5,2];
+const RAD=[.86,.86,.86,.68,.62,.7],ORB=[5.1,9.9,9.9,12.8,12.8,12.8],SPD=[.065,.045,.045,.035,.035,.035],A0=[5.75,1.75,4.1,3.2,6.72,5.15],BELT=7.5,TOOLS=6;
 const ball=new THREE.SphereGeometry(1,96,64),mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);p.add(o);return o};
 const pal=i=>{const o={kind:{value:KIND[i]},t:{value:0},hot:{value:0},dim:{value:0},L:{value:V(1)}};['a','b','c','d'].forEach((k,j)=>o[k]={value:C(PAL[i][j])});return o};
 const P=RAD.map((r,i)=>{const g=new THREE.Group();scene.add(g);const u=pal(i),m=mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),g);
-  m.rotation.z=[.4,.35,.12,-.2,0][i];m.userData.i=i;return{g,m,u,a:A0[i],w:0,r,s:1,h:0,hv:0,y:0}});
+  m.rotation.z=[.4,.35,.12,-.2,0,.1][i];m.userData.i=i;return{g,m,u,a:A0[i],w:0,r,s:1,h:0,hv:0,y:0}});
 /* WASP-121 b is stretched towards its star */
 P[2].m.scale.set(1.1,1,1);
+/* rings */
+const ring=mesh(new THREE.RingGeometry(1.35,2.35,160,1),new THREE.ShaderMaterial({transparent:true,side:2,depthWrite:false,uniforms:{dim:P[5].u.dim},vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:NOISE+'uniform float dim;varying vec2 q;void main(){float r=(length(q)-1.35),e=smoothstep(0.,.03,r)*smoothstep(1.,.96,r);float k=.35+.65*ns(vec3(r*26.,1.,2.));float gap=smoothstep(.0,.02,abs(r-.62)-.045);gl_FragColor=vec4(mix(vec3(.72,.62,.98),vec3(1.,.88,.8),ns(vec3(r*9.,4.,1.))),e*k*gap*.88*(1.-dim*.6));}'}),P[5].g);
+ring.rotation.set(-1.22,.32,0);
 /* moons: one for each of the five people */
 const moons=[];[[1.6,.15,'#ffe0c9'],[2,.19,'#c9b8ff'],[2.45,.14,'#9fe0d8'],[2.8,.17,'#ffb0c4'],[3.15,.15,'#9ad6ff']].forEach(([d,r,c],j)=>{const u=pal(3);u.a.value=C(c).multiplyScalar(.7);u.b.value=C(c);u.c.value=C('#ffffff');moons.push({m:mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),P[3].g),d,r,u,o:j*1.9})});
 const gc=document.createElement('canvas');gc.width=gc.height=256;{const x=gc.getContext('2d'),g=x.createRadialGradient(128,128,20,128,128,128);g.addColorStop(0,'rgba(255,190,120,.75)');g.addColorStop(.35,'rgba(255,150,110,.2)');g.addColorStop(1,'rgba(255,140,120,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}
@@ -80,7 +85,7 @@ const beltAt=(a,o)=>o.set(Math.cos(a-belt.rotation.y)*BELT,0,Math.sin(a-belt.rot
 const now=new Float64Array(8),vel=new Float64Array(8),to=new Float64Array(8);
 let sunR=2.25,az=.5,el=.56,vaz=0,W=1,H=1,asp=1,small=false,time=0,flow=1;
 /* how much of its arrival spin each one still has to turn, in radians */
-const turn=[0,0,0,0,0,0];
+const turn=[0,0,0,0,0,0,0];
 let hov=-1,beltHot=0,dimB=0,held=-1,down=null;
 const up=V(0,1,0),tmp=V(),tp=V();
 function target(){
@@ -89,7 +94,7 @@ function target(){
     p.set(Math.sin(az)*Math.cos(e),Math.sin(e),Math.cos(az)*Math.cos(e)).multiplyScalar(fit);
     ox=small?0:hr/2/W;oy=small?.17:.03;
   }else if(cur===TOOLS){const d=8.6/(T*asp)*(small?1:1.9);p.set(Math.sin(az)*.62,.78,Math.cos(az)*.62).multiplyScalar(d);ox=small?0:-.24;oy=small?-.24:0;
-  }else{const q=P[cur];l.copy(q.g.position);const r=q.r*q.s*(cur===4?2.3:cur===3?1.45:1);
+  }else{const q=P[cur];l.copy(q.g.position);const r=q.r*q.s*(cur===4?2.3:cur===3||cur===5?1.45:1);
     const s=l.clone().negate().normalize(),side=V().crossVectors(up,s).normalize();
     p.copy(s).multiplyScalar(.5).addScaledVector(side,.8).addScaledVector(up,.28).normalize().multiplyScalar(r*(small?9.5:6.6)).add(l);
     ox=small?0:cur===4?-.27:-.24;oy=small?-.24:0}
@@ -109,7 +114,7 @@ function place(dt){
     const k=Math.max(0,Math.min(1,q.h)),dm=q.u.dim;q.u.hot.value=k;dm.value+=((hov>=0&&cur<0&&!on?1:0)-dm.value)*(1-Math.exp(-dt*9));
     q.s=(small?1.5:1.15)*(1+q.h*.36);
     q.g.position.set(Math.cos(q.a)*ORB[i],0,Math.sin(q.a)*ORB[i]);q.g.scale.setScalar(q.r*q.s);q.g.visible=cur<0||cur===i||cur!==TOOLS&&!small;
-    const o=rings[i];o.visible=k>.01&&cur<0;o.material.opacity=k*.95;o.position.copy(q.g.position);o.scale.setScalar(q.r*q.s*2/.67*(i===4?1.9:1.2)*(.72+.28*q.h));
+    const o=rings[i];o.visible=k>.01&&cur<0;o.material.opacity=k*.95;o.position.copy(q.g.position);o.scale.setScalar(q.r*q.s*2/.67*(i===5?2.3:i===4?1.9:1.2)*(.72+.28*q.h));
     if(i===4){key.intensity=.9*(1-dm.value*.6)+k*.1;satMats.forEach(m=>m.envMapIntensity=m.userData.e*(1-dm.value*.6+k*.12))}
     q.u.t.value=time;q.u.L.value.copy(q.g.position).negate().setY(1);
     if(!still)q.y+=dt*.07;
