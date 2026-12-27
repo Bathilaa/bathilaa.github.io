@@ -159,8 +159,13 @@ const S=[
   ['user-check','Does approval speed show whether someone read an AI agent’s request?','Independent research with Apart Research, December 2026. A pre-registered pilot: 13 volunteers, 193 decisions. All 16 approvals of a planted dangerous request were too fast to have been read.',0,'img/rubber-stamp.png'],
   ['shield-search','Detecting authorised push payment fraud','MSc dissertation, University of Birmingham. Five approaches compared. LightGBM reached 97.8% recall and 84.9% precision.'],
   ['planet','Modelling an exoplanet’s transit','BSc dissertation, Queen Mary. WASP-121 b across 24 wavelength channels. This planet is modelled on it.']]},
- {n:'Tool belt',c:'#c9b8ff',lead:'What I reach for, in three groups.',li:[]}];
-const SK=[['Data and machine learning','chart-dots','#ffb989',['Python','SQL','pandas','NumPy','SciPy','scikit-learn','XGBoost','LightGBM','SHAP','Matplotlib']],['Building things','code','#9ad6ff',['JavaScript','FastAPI','OpenCV','EasyOCR','Whisper','Gemini API']],['Research methods','microscope','#d9c6ff',['Pre-registration','Bootstrap intervals','MCMC','BATMAN','Gaussian processes','Trend testing']]],ORDER=[0,6,1,2,3,4,5];
+ {n:'Tool belt',c:'#c9b8ff',lead:'What I reach for, in five groups. Each one is a stretch of the belt.',li:[]}];
+const SK=[
+ ['Data science and stats','chart-dots','#ffb989',['Python','SQL','pandas','NumPy','SciPy','Matplotlib','Data wrangling','Exploratory analysis','Statistical modelling','Regression','Time series','Data visualisation']],
+ ['Machine learning and AI','sparkles','#ff9fb6',['scikit-learn','XGBoost','LightGBM','SHAP','Feature engineering','Hyperparameter tuning','Model evaluation','Fraud detection','Computer vision','MLOps']],
+ ['Building things','code','#9ad6ff',['JavaScript','FastAPI','API integration','OpenCV','EasyOCR','Whisper','Gemini API']],
+ ['Research','microscope','#d9c6ff',['Bayesian inference','MCMC','Monte Carlo simulation','Parameter estimation','Bootstrap intervals','Pre-registration','Literature review','Scientific writing']],
+ ['Space and physics','planet','#a5e6c8',['Astrophysics','Exoplanet atmospheres','Transit light curves','Transmission spectroscopy','Atmospheric modelling','Gaussian processes','Mathematical physics']]],ORDER=[0,6,7,1,2,3,4,5];
 $('nav').innerHTML=ORDER.map(i=>`<button data-go="${i}">${S[i].n}</button>`).join('');
 $('labels').innerHTML=S.map((s,i)=>`<button class="lab" data-go="${i}" tabindex="-1" aria-hidden="true">${s.n}</button>`).join('');
 $('route').innerHTML='<button class="round" id="prev" aria-label="Previous"><i class="ti ti-arrow-left"></i></button>'
@@ -238,7 +243,7 @@ void main(){
  gl_FragColor=vec4(pow(lit,vec3(1./1.12)),1.);}`;
 const HOT=['#7a1f3d','#e8613c','#ffc27a','#5a1036'];
 const PAL=[['#0f5c56','#3fb98a','#dcf5ac','#0c4650'],['#123a86','#2f86c9','#7cc48c','#d8c48a'],['#8f7fd6','#e8dcff','#ffd9c2','#ffffff'],['#1c6f86','#f0c48f','#e07f62','#8c4668'],['#a8386b','#ff8f9d','#ffd3b8','#ffffff'],['#9cc9ea','#ffffff','#d8f0ff','#ffffff'],HOT];
-const RAD=[.86,.74,.68,.7,.62,.3,.84],ORB=[5.5,7,10.6,12.3,13.9,0,3.8],SPD=[.12,.1,.07,.058,.048,0,.16],A0=[5.2,1.15,.12,2.45,4.15,0,2.9],BELT=8.6;
+const RAD=[.86,.74,.68,.7,.62,.44,.84],ORB=[4.5,9.8,9.8,12.7,12.7,9.8,4.5],SPD=[.065,.045,.045,.035,.035,.045,.065],A0=[5.75,1.6,4.74,2.2,5.34,3.17,2.61],BELT=7.1;
 const ball=new THREE.SphereGeometry(1,96,64),mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);p.add(o);return o};
 const pal=i=>{const o={kind:{value:i===6?0:i||.4},style:{value:0},t:{value:0},L:{value:V(1)}};['a','b','c','d'].forEach((k,j)=>o[k]={value:C(PAL[i][j])});return o};
 const P=S.slice(0,7).map((s,i)=>{const g=new THREE.Group();scene.add(g);const u=pal(i),m=mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),g);
@@ -251,9 +256,20 @@ const ring=mesh(new THREE.RingGeometry(1.35,2.35,160,1),new THREE.ShaderMaterial
 ring.rotation.set(-1.22,.32,0);
 /* moons: one for travel, four for the people */
 const moons=[];[[3,1.75,.2,'#ffe3bd'],[4,1.6,.15,'#ffe0c9'],[4,2,.19,'#c9b8ff'],[4,2.45,.14,'#9fe0d8'],[4,2.8,.17,'#ffb0c4']].forEach(([p,d,r,c],j)=>{const u=pal(4);u.a.value=C(c).multiplyScalar(.7);u.b.value=C(c);u.c.value=C('#ffffff');moons.push({m:mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),P[p].g),p,d,r,u,o:j*1.9})});
-/* comet tail */
-const tail=mesh(new THREE.ConeGeometry(.95,1,40,1,true).rotateX(-Math.PI/2).translate(0,0,.5),new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:2,blending:THREE.AdditiveBlending,vertexShader:'varying float z;varying vec3 n,e;void main(){z=1.-position.z;vec4 p=modelViewMatrix*vec4(position.xy,position.z,1.);n=normalize(normalMatrix*normal);e=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',
- fragmentShader:'varying float z;varying vec3 n,e;void main(){float s=pow(abs(dot(normalize(n),e)),1.6);gl_FragColor=vec4(vec3(.62,.83,1.),pow(z,1.8)*s*.6);}'}),scene);
+/* the contact satellite: gold body, two solar wings, and a dish turned towards you */
+scene.add(new THREE.AmbientLight('#8f86d8',.38),new THREE.PointLight('#ffb27a',.3));
+const key=new THREE.DirectionalLight('#ffffff',.6);key.position.set(-4,8,6);scene.add(key);
+const sat=new THREE.Group();P[5].g.add(sat);P[5].m.visible=false;
+{const mt=(c,o)=>new THREE.MeshPhongMaterial({color:c,shininess:70,specular:'#2a2a3c',...o}),bx=(w,h,d,m,x=0,y=0,z=0)=>{const o=mesh(new THREE.BoxGeometry(w,h,d),m,sat);o.position.set(x,y,z);return o};
+ const x=document.createElement('canvas');x.width=256;x.height=128;const k=x.getContext('2d');k.fillStyle='#2f62c8';k.fillRect(0,0,256,128);k.fillStyle='#5b93f0';for(let i=0;i<6;i++)for(let j=0;j<3;j++)if((i+j)%2)k.fillRect(i*42.7,j*42.7,42.7,42.7);
+ k.strokeStyle='#cfe3ff';k.lineWidth=5;for(let i=0;i<=6;i++){k.beginPath();k.moveTo(i*42.7,0);k.lineTo(i*42.7,128);k.stroke()}for(let j=0;j<=3;j++){k.beginPath();k.moveTo(0,j*42.7);k.lineTo(256,j*42.7);k.stroke()}
+ const map=new THREE.CanvasTexture(x);map.anisotropy=8;const wing=mt('#ffffff',{map,emissive:'#101c48'}),gold=mt('#f0a83c',{emissive:'#2a1206'}),white=mt('#dcd6f5',{side:2,emissive:'#1c1836'});
+ bx(1.15,1.35,1.1,gold);bx(1.22,.16,1.17,white,0,.42);bx(1.22,.16,1.17,white,0,-.42);
+ [-1,1].forEach(d=>{bx(.5,.09,.09,white,d*.8);bx(2.1,1.15,.06,wing,d*2.08)});
+ const dish=mesh(new THREE.SphereGeometry(.95,40,16,0,6.2832,0,.95),white,sat);dish.rotation.x=-Math.PI/2;dish.position.z=1.5;
+ const arm=mesh(new THREE.CylinderGeometry(.035,.035,.75),white,sat);arm.rotation.x=Math.PI/2;arm.position.z=.95;mesh(new THREE.SphereGeometry(.12,20,14),gold,sat).position.z=1.36;
+ const mast=mesh(new THREE.CylinderGeometry(.03,.03,.7),white,sat);mast.position.y=1;mesh(new THREE.SphereGeometry(.09,16,12),mt('#ff9fb6',{emissive:'#a83a58'}),sat).position.y=1.38}
+/* two planets share each orbit, on opposite sides, so they never bunch up */
 /* the star */
 const sun=new THREE.Group();scene.add(sun);const sm=new THREE.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:VS,fragmentShader:NOISE+'varying vec3 O,N,W;uniform float t;void main(){float n=fbm(O*3.4+vec3(0.,t*.12,0.)),g=fbm(O*8.+n*2.);float nv=max(dot(normalize(N),normalize(cameraPosition-W)),0.);vec3 k=mix(vec3(1.,.52,.22),vec3(1.,.8,.48),smoothstep(.3,.62,n));k=mix(k,vec3(1.,.95,.8),smoothstep(.45,.75,g)*.7);k=mix(vec3(1.,.48,.32),k,smoothstep(0.,.55,nv));gl_FragColor=vec4(k,1.);}'});
 mesh(ball,sm,sun);
@@ -266,29 +282,27 @@ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTextur
 /* orbits and chart ticks */
 const line=(pts,c,o)=>{const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));return l};
 const circ=r=>Array.from({length:240},(_,i)=>V(Math.cos(i/120*Math.PI)*r,0,Math.sin(i/120*Math.PI)*r));
-const comet=(a,o=V())=>o.set(Math.cos(a)*11.6+3.4,Math.sin(a+.6)*1.6,Math.sin(a)*6.6-1);
-const orbits=new THREE.Group();scene.add(orbits);ORB.forEach(r=>r&&orbits.add(line(circ(r),'#b9b0ff',.26)));
-orbits.add(line(Array.from({length:240},(_,i)=>comet(i/120*Math.PI)),'#9fd8ff',.13));
-/* the tool belt: a fine, even band of dust, with one glass bead for each group of skills */
+const orbits=new THREE.Group();scene.add(orbits);new Set(ORB).forEach(r=>r&&orbits.add(line(circ(r),'#b9b0ff',.15)));
+/* the tool belt: a fine band of dust, tinted in five stretches, one for each group of skills */
 const belt=new THREE.Group();scene.add(belt);
-{const n=3200,m=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshBasicMaterial({color:'#7466b4',transparent:true,opacity:.75}),n),o=new THREE.Object3D(),g=()=>(Math.random()+Math.random()+Math.random())/1.5-1;
- for(let i=0;i<n;i++){const a=i/n*6.2832,q=BELT+g()*.42;o.position.set(Math.cos(a)*q,g()*.07,Math.sin(a)*q);o.scale.setScalar(.007+Math.random()*.013);o.updateMatrix();m.setMatrixAt(i,o.matrix)}m.frustumCulled=false;belt.add(m)}
-const beads=SK.map((s,i)=>{const u=pal(4);u.kind.value=5;u.style.value=2;u.a.value=C(s[2]).multiplyScalar(.62);u.b.value=C(s[2]);u.c.value=C('#ffffff').lerp(C(s[2]),.45);const m=mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),belt),a=(i-1)*.1;m.position.set(Math.cos(a)*BELT,0,Math.sin(a)*BELT);return{m,u}});
-const beltAt=(a,o)=>o.set(Math.cos(a-belt.rotation.y)*BELT,0,Math.sin(a-belt.rotation.y)*BELT);belt.rotation.y=-1.72;
+{const n=3200,m=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,opacity:.8}),n),o=new THREE.Object3D(),k=C('#7466b4'),g=()=>(Math.random()+Math.random()+Math.random())/1.5-1;
+ for(let i=0;i<n;i++){const a=i/n*6.2832,q=BELT+g()*.42;o.position.set(Math.cos(a)*q,g()*.07,Math.sin(a)*q);o.scale.setScalar(.009+Math.random()*.015);o.updateMatrix();m.setMatrixAt(i,o.matrix);
+  const f=i/n*SK.length,j=f|0,e=Math.max(0,(f-j-.8)/.2);m.setColorAt(i,C(SK[j][2]).lerp(C(SK[(j+1)%SK.length][2]),e).lerp(k,.15))}m.frustumCulled=false;belt.add(m)}
+const beltAt=(a,o)=>o.set(Math.cos(a-belt.rotation.y)*BELT,0,Math.sin(a-belt.rotation.y)*BELT);belt.rotation.y=-.9;
 
 /* camera on critically damped springs: px py pz lx ly lz ox oy */
 const now=new Float64Array(8),vel=new Float64Array(8),to=new Float64Array(8);
-let az=.5,el=.42,vaz=0,W=1,H=1,asp=1,small=false,scrub=0,time=0,flow=1,ca=1.35,cw=0;
+let az=.5,el=.56,vaz=0,W=1,H=1,asp=1,small=false,scrub=0,time=0,flow=1;
 const GAP=17,lineX=i=>(i+1)*GAP,up=V(0,1,0),tmp=V(),tp=V();
 function target(){
   const T=Math.tan(17.5*Math.PI/180);let p=V(),l=V(),ox=0,oy=0;
   if(look==='flyby'){const x=lineX(cur)+scrub;const d=small?(cur<0?20:29):13;p.set(x,.3,d);l.set(x,0,0);
     ox=small?0:(cur<0?.2:-.24);oy=small?(cur<0?.24:-.225):0;
-  }else if(cur<0){const e=look==='chart'?1.5:small?Math.min(1.35,el+.45):el,hr=Math.max(20,W*.05)+(W<1100?320:390),fit=Math.max(15.9/(T*asp)*(small?1:(W<1100?.95:.83)*W/(W-hr)),look==='chart'?16.2/T:11/T);
+  }else if(cur<0){const e=look==='chart'?1.5:small?Math.min(1.35,el+.45):el,hr=Math.max(20,W*.05)+(W<1100?320:390),fit=Math.max(16.4/(T*asp)*(small?1:(W<1100?.95:.83)*W/(W-hr)),look==='chart'?16.2/T:11/T);
     const z=look==='chart'?0:az;p.set(Math.sin(z)*Math.cos(e),Math.sin(e),Math.cos(z)*Math.cos(e)).multiplyScalar(fit);
     ox=small?0:hr/2/W;oy=small?.17:look==='chart'?.035:.03;
-  }else if(cur===7){beltAt(0,l);p.copy(l).multiplyScalar((BELT-(small?7.4:6))/BELT).setY(small?1.9:1.5);ox=small?0:-.24;oy=small?-.24:0;
-  }else{const q=P[cur];l.copy(q.g.position);const r=q.r*q.s*(cur===5?2.6:cur===2||cur===4?1.45:1);
+  }else if(cur===7){const d=8.6/(T*asp)*(small?1:1.9);p.set(Math.sin(az)*.62,.78,Math.cos(az)*.62).multiplyScalar(d);ox=small?0:-.24;oy=small?-.24:0;
+  }else{const q=P[cur];l.copy(q.g.position);const r=q.r*q.s*(cur===5?(small?2.8:2.1):cur===2||cur===4?1.45:1);
     const s=l.clone().negate().normalize(),side=V().crossVectors(up,s).normalize();
     p.copy(s).multiplyScalar(.5).addScaledVector(side,.8).addScaledVector(up,look==='chart'?.9:.28).normalize().multiplyScalar(r*(small?9.5:6.6)).add(l);
     ox=small?0:-.24;oy=small?-.24:0}
@@ -302,14 +316,12 @@ function place(dt){
   const fly=look==='flyby',ch=look==='chart',st=ch||look==='glass'?2:fly?1:0;
   const still=paused||calm.matches;flow+=((still||cur>=0?0:1)-flow)*Math.min(1,dt*4);
   
-  belt.rotation.y-=dt*.02*flow;orbits.visible=cur!==7;beads.forEach(b=>{b.m.scale.setScalar(cur===7?.27:small?.32:.22);b.u.L.value.set(-b.m.getWorldPosition(tp).x,4,-tp.z)});
+  belt.rotation.y-=dt*.02*flow;orbits.visible=cur!==7;
   P.forEach((q,i)=>{
-    if(i!==5){if(held!==i){q.a+=(SPD[i]*flow*(ch?.6:1)+q.w)*dt;q.w*=Math.exp(-dt*1.1)}}
-    q.s=small?1.75:1.5;
-    if(i===5&&!fly)q.s*=1.15;
+    if(held!==i){q.a+=(SPD[i]*flow*(ch?.6:1)+q.w)*dt;q.w*=Math.exp(-dt*1.1)}
+    q.s=small?1.5:1.15;
     if(fly)q.g.position.set(lineX(i),0,0);
-    else if(i!==5)q.g.position.set(Math.cos(q.a)*ORB[i],0,Math.sin(q.a)*ORB[i]);
-    else{if(held!==5){ca+=(.05*flow+cw)*dt;cw*=Math.exp(-dt*1.1)}comet(ca,q.g.position);if(ch)q.g.position.y=0}
+    else q.g.position.set(Math.cos(q.a)*ORB[i],0,Math.sin(q.a)*ORB[i]);
     q.g.scale.setScalar(q.r*q.s);q.m.rotation.x=ch?1.15:0;
     q.g.visible=cur!==7;q.u.style.value=st;q.u.t.value=time;
     if(fly)q.u.L.value.set(-.75,.45,.65);else q.u.L.value.copy(q.g.position).negate().setY(ch?5:1);
@@ -317,10 +329,8 @@ function place(dt){
     else if(!still)q.m.rotation.y+=dt*[.06,.07,.06,.08,.07,.2,0][i];
   });
   moons.forEach(o=>{const a=o.o+time*.5/o.d;o.m.position.set(Math.cos(a)*o.d,Math.sin(a+o.o)*.35,Math.sin(a)*o.d);o.m.scale.setScalar(o.r);o.u.style.value=st;o.u.L.value.copy(P[o.p].u.L.value)});
-  sun.position.set(fly?0:0,0,0);sun.scale.setScalar(fly?3.7:1.75);sun.visible=true;
-  P[5].g.visible=tail.visible=fly||cur<0||cur===5||(cur<7&&P[5].g.position.distanceTo(P[cur].g.position)>7);
-  const c=P[5].g;tail.position.copy(c.position);const cs=c.scale.x;if(fly)tmp.set(1,.35,-.5);else tmp.copy(c.position).normalize();
-  tail.scale.set(cs,cs,cs*(fly?5:11));tail.lookAt(tp.copy(c.position).add(tmp));
+  sun.position.set(fly?0:0,0,0);sun.scale.setScalar(fly?3.7:1.4);sun.visible=true;
+  sat.lookAt(cam.position);sat.rotateY(-.55+Math.sin(time*.35)*.22);sat.rotateX(.22);sat.rotateZ(.2);
   sm.uniforms.t.value=time;
 }
 /* pointer */
@@ -330,7 +340,7 @@ const hit=e=>{aim(e);let best=-1,bd=1e9;P.forEach((q,i)=>{const d=ray.ray.distan
 const onBelt=e=>{aim(e);return cur<0&&ray.ray.intersectPlane(plane,tmp)&&Math.abs(Math.hypot(tmp.x,tmp.z)-BELT)<.85};
 const angAt=e=>{aim(e);return ray.ray.intersectPlane(plane,tmp)?Math.atan2(tmp.z,tmp.x):0};
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const i=hit(e);down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:e.timeStamp,i,moved:false,v:0};vaz=0;
-  if((look==='chart'||look==='glass')&&cur<0&&i>=0&&i!==5){held=i;P[i].w=0;down.off=P[i].a-angAt(e);down.v=0}cv.classList.add('grab')});
+  if((look==='chart'||look==='glass')&&cur<0&&i>=0){held=i;P[i].w=0;down.off=P[i].a-angAt(e);down.v=0}cv.classList.add('grab')});
 cv.addEventListener('pointermove',e=>{
   if(!down){const h=hit(e),b=h<0&&onBelt(e);cv.classList.toggle('hot',cur<0&&h>=0||b);return}
   const dx=e.clientX-down.lx,dy=e.clientY-down.ly,dt=Math.max(.004,(e.timeStamp-down.t)/1000);
@@ -358,7 +368,7 @@ function frame(ms){
   cam.setViewOffset(W,H,-now[6]*W,-now[7]*H,W,H);cam.updateMatrixWorld();
   gl.setClearColor(getComputedStyle(root).getPropertyValue('--bg').trim());gl.render(scene,cam);
   const put=[];if(cur<0)[...P,0].forEach((q,i)=>{if(q)tp.copy(q.g.position);else beltAt(0,tp);const z=tp.distanceTo(cam.position);tp.project(cam);const r=(q?q.r*q.s:.3)/z/.315*H/2,b=labs[i];
-    const x=(tp.x+1)/2*W-(q||!small?0:14),y=(1-tp.y)/2*H+r;const w=b.offsetWidth;b.style.transform=`translate(${Math.round(Math.max(4,Math.min(W-w-4,x-w/2))*10)/10}px,${Math.round(y*10)/10}px)`;
+    const x=(tp.x+1)/2*W,y=(1-tp.y)/2*H+r;const w=b.offsetWidth;b.style.transform=`translate(${Math.round(Math.max(4,Math.min(W-w-4,x-w/2))*10)/10}px,${Math.round(y*10)/10}px)`;
     /* two labels never sit on top of each other: the later one steps aside */
     const cx=x-w/2,clash=put.some(o=>Math.abs(o.y-y)<26&&cx<o.x+o.w+4&&o.x<cx+w+4);b.style.opacity=clash?0:'';if(!clash)put.push({x:cx,y,w})});
 }
