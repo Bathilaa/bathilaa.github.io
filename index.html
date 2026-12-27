@@ -19,6 +19,7 @@
 /* 3D only where it works; otherwise this stays a normal scrolling page */
 try{if(document.createElement('canvas').getContext('webgl'))document.documentElement.classList.add('live')}catch(e){}
 </script>
+<script defer src="js/github.js"></script>
 <script defer src="js/home.js" onerror="document.documentElement.classList.remove('live')"></script>
 </head>
 <body>
@@ -118,7 +119,7 @@ try{if(document.createElement('canvas').getContext('webgl'))document.documentEle
         <div class="scroll"><ul class="list">
           <li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><div><h3><a href="mailto:bathila25@gmail.com">Email</a></h3><p>bathila25@gmail.com</p></div></li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-brand-linkedin"/></svg><div><h3><a href="https://www.linkedin.com/in/bathila-jayasiri/" rel="noopener">LinkedIn</a></h3><p>linkedin.com/in/bathila-jayasiri</p></div></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-brand-github"/></svg><div><h3><a href="https://github.com/Bathilaa" rel="noopener">GitHub</a></h3><p>github.com/Bathilaa</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-brand-github"/></svg><div><h3><a href="https://github.com/Bathilaa" rel="noopener">GitHub</a></h3><p>github.com/Bathilaa</p></div><div id="activity" hidden></div></li>
         </ul></div>
       </section>
       <button class="round more" id="more" aria-hidden="true" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>

@@ -6,6 +6,7 @@ Plain HTML, CSS and JavaScript on GitHub Pages. There's no build step: edit a fi
 - `projects/`, `research/`: the full pages.
 - `css/site.css`: colours are at the top.
 - `js/home.js`: menu, panels and scrolling from planet to planet. `js/scene.js`: planets, belt and camera. `js/voyager.js`: the Voyager 1 model.
+- `js/github.js`: draws the last year of GitHub activity from `data/github.json`. `.github/workflows/github-activity.yml` updates that file every morning.
 - `vendor/three.min.js`: three.js r149 (MIT). Icons are from Tabler (MIT).
 - `tests/check.js`: run `node tests/check.js` after a change (needs Playwright).
 

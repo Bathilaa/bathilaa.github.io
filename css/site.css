@@ -43,6 +43,8 @@ nav a.on{background:var(--ink);color:var(--on-accent)}
 .list h3 a::after{content:"";position:absolute;inset:0;border-radius:12px}
 .list h3 a:focus-visible{outline:0}.list h3 a:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
 .list p{font-size:.90625rem;line-height:1.45;color:var(--soft);overflow-wrap:anywhere}
+#activity:not([hidden]){grid-column:1/-1;display:grid;gap:8px}
+#activity svg{display:block;width:100%;height:auto;fill:#8fe3a8}
 @media(hover:hover) and (pointer:fine){
   nav a:hover,.panel .round:hover,.full:hover{background:var(--hair)}nav a.on:hover{background:var(--ink)}
   .go.main:hover{background:var(--ink)}.go.glass:hover,.round.glass:hover{background:var(--glass-hot)}

@@ -1,7 +1,7 @@
 /* Checks the site in a real browser. Run: node tests/check.js (needs Playwright).
    Add part of a test's name to run only those: node tests/check.js panels */
 const{chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),assert=require('assert');
-const root=path.join(__dirname,'..'),types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg'};
+const root=path.join(__dirname,'..'),types={html:'text/html',css:'text/css',js:'text/javascript',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',json:'application/json'};
 const file=u=>{let f=path.join(root,decodeURIComponent(u.split(/[?#]/)[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');return f};
 const server=http.createServer((q,s)=>{const f=file(q.url),ok=fs.existsSync(f);s.writeHead(ok?200:404,{'content-type':types[path.extname(ok?f:'.html').slice(1)]||'text/plain'});s.end(fs.readFileSync(ok?f:path.join(root,'404.html')))});
 const PAGES=['/','/projects/','/research/','/404.html'],IDS=['about','projects','research','tools','people','contact'];
@@ -67,6 +67,12 @@ const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes
     await swipe(200,330,-160);assert.equal(await at(),'about');await swipe(200,260,-120);assert.equal(await at(),'projects');
     await swipe(200,700,-120);assert.equal(await at(),'projects');for(let i=0;i<8&&await at()==='projects';i++)await swipe(200,700,-200);assert.equal(await at(),'research');
     await swipe(200,200,120);await swipe(200,200,120);await swipe(200,200,120);assert.equal(await at(),'');assert.deepEqual(p.bad,[]);await p.context().close()});
+
+  await test('GitHub activity: a square per day up to today, and nothing at all if the file is missing',async()=>{
+    const p=await open('/#contact');await p.waitForSelector('#activity svg');const r=await p.evaluate(async()=>{const d=await(await fetch('data/github.json')).json(),n=[...document.querySelectorAll('#activity rect')],from=new Date(Date.now()-864e5*364).toISOString().slice(0,10);
+      return{cells:n.length,lit:n.filter(c=>c.getAttribute('opacity')>.2).length,want:Object.keys(d.days).filter(k=>k>=from&&k<=new Date().toISOString().slice(0,10)).length,text:document.querySelector('#activity p').textContent,total:d.total}});
+    assert(r.cells>364&&r.cells<=371);assert(r.lit>=r.want&&r.lit<=r.want+7);assert(r.text.startsWith(r.total+' contribution'));await p.context().close();
+    const c=await b.newContext(),q=await c.newPage();await q.route('**/github.json',x=>x.fulfill({status:404,body:''}));await q.goto(base+'/#contact');await q.waitForTimeout(800);assert(!await q.isVisible('#activity'));await c.close()});
 
   await test('reduced motion: skills stand still and nothing is doubled',async()=>{
     const p=await open('/#tools',{reducedMotion:'reduce'});await ready(p);const r=await p.evaluate(()=>[getComputedStyle(document.querySelector('.row ul')).animationName,getComputedStyle(document.querySelector('.row ul+ul')).display]);assert.deepEqual(r,['none','none']);await p.context().close()});
