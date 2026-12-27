@@ -56,3 +56,12 @@ mesh(ball,sm,sun);sun.add(glow);
 P[4].m.visible=false;
 return{P,moons,glow,key,sun,sm};
 }
+/* How many pixels to draw. It starts at full sharpness and only gives some up when frames are truly slow (under 25 a second) and doing so helps.
+   A phone saving battery holds every page at 30 a second, which is fine, and there fewer pixels would only make it blurry. */
+function sharpness(full,least,set){
+let n=0,sum=0,before=0,done=full<=least;
+return gap=>{
+  if(done||gap>250)return;sum+=gap;if(++n<45)return;const mean=sum/n;n=sum=0;
+  if(before){done=true;if(mean>before*.85)set(full)}else if(mean>40){before=mean;set(least)}
+};
+}

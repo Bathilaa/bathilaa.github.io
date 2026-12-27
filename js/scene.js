@@ -8,7 +8,8 @@ const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const gl=new THREE.WebGLRenderer({canvas:cv,antialias:true});
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,400);
 let cur=-1,paused=false;
-gl.setPixelRatio(Math.min(devicePixelRatio,2));
+const most=Math.min(devicePixelRatio,phone?3:2),dotSize={value:most};gl.setPixelRatio(most);
+const fit=sharpness(most,phone?2:1.5,r=>{gl.setPixelRatio(r);dotSize.value=r;gl.setSize(W,H,false)});
 gl.setClearColor(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
 const ORB=[5.1,9.9,9.9,12.8,12.8,12.8],SPD=[.065,.045,.045,.035,.035,.035],A0=[5.75,1.75,4.1,3.2,6.72,5.15],BELT=7.5,TOOLS=6;
 const{P,moons,glow,key,sun,sm}=bodies(scene);P.forEach((q,i)=>Object.assign(q,{a:A0[i],w:0,s:1,h:0,hv:0,y:0}));
@@ -18,11 +19,11 @@ let sat=null,satMats=[];
 /* stars */
 {const n=2200,p=new Float32Array(n*3),z=new Float32Array(n),k=new Float32Array(n);for(let i=0;i<n;i++){const v=V().randomDirection().multiplyScalar(150+Math.random()*60);p.set([v.x,v.y,v.z],i*3);z[i]=.8+Math.pow(Math.random(),9)*3.6;k[i]=Math.random()}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('z',new THREE.BufferAttribute(z,1));g.setAttribute('k',new THREE.BufferAttribute(k,1));
- const o=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{d:{value:gl.getPixelRatio()}},vertexShader:'attribute float z,k;varying float q;uniform float d;void main(){q=k;gl_PointSize=z*d*1.25;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float q;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(mix(vec3(.72,.78,1.),vec3(1.,.86,.8),q),smoothstep(.5,.15,r)*(.35+.6*q));}'}));o.frustumCulled=false;scene.add(o)}
+ const o=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{d:dotSize},vertexShader:'attribute float z,k;varying float q;uniform float d;void main(){q=k;gl_PointSize=z*d*1.25;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float q;void main(){float r=length(gl_PointCoord-.5);gl_FragColor=vec4(mix(vec3(.72,.78,1.),vec3(1.,.86,.8),q),smoothstep(.5,.15,r)*(.35+.6*q));}'}));o.frustumCulled=false;scene.add(o)}
 /* orbits */
 const line=(pts,c,o)=>{const l=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}));return l};
 const circ=r=>Array.from({length:240},(_,i)=>V(Math.cos(i/120*Math.PI)*r,0,Math.sin(i/120*Math.PI)*r));
-const orbits=new THREE.Group();scene.add(orbits);new Set(ORB).forEach(r=>{const l=line(circ(r),'#cfc6ff',.15);l.userData.r=r;orbits.add(l)});
+const faint=phone?.26:.15,orbits=new THREE.Group();scene.add(orbits);new Set(ORB).forEach(r=>{const l=line(circ(r),'#cfc6ff',faint);l.userData.r=r;orbits.add(l)});
 /* the ring of light that opens around whatever you point at */
 const rc=document.createElement('canvas');rc.width=rc.height=256;{const x=rc.getContext('2d'),g=x.createRadialGradient(128,128,60,128,128,128);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.34,'rgba(255,255,255,.3)');g.addColorStop(.5,'rgba(255,255,255,.14)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,256,256);x.strokeStyle='#fff';x.lineWidth=3.5;x.beginPath();x.arc(128,128,86,0,7);x.stroke()}
 const rt=new THREE.CanvasTexture(rc),rings=P.map((q,i)=>{const o=new THREE.Sprite(new THREE.SpriteMaterial({map:rt,color:C(colors[i]).lerp(C('#ffffff'),.4),transparent:true,depthWrite:false,opacity:0}));scene.add(o);return o});
@@ -49,9 +50,9 @@ let hov=-1,beltHot=0,dimB=0,held=-1,down=null;
 const up=V(0,1,0),tmp=V(),tp=V();
 function target(){
   const T=Math.tan(17.5*Math.PI/180),p=V(),l=V();let ox=0,oy=0;
-  if(cur<0){const e=phone?Math.min(1.35,el+.4):el,hr=Math.max(20,W*.05)+(W<1100?320:390),fit=Math.max(phone?15.6/(T*asp):17/(T*asp)*(W<1100?.95:.83)*W/(W-hr),(phone?14:12)/T);
-    p.set(Math.sin(az)*Math.cos(e),Math.sin(e),Math.cos(az)*Math.cos(e)).multiplyScalar(fit);
-    ox=phone?0:hr/2/W;oy=phone?-.035:.03;
+  if(cur<0){const e=phone?Math.min(1.35,el+.4):el,hr=Math.max(20,W*.05)+(W<1100?320:390),far=Math.max(phone?15.6/(T*asp)*W/(W-44):17/(T*asp)*(W<1100?.95:.83)*W/(W-hr),(phone?14:12)/T);
+    p.set(Math.sin(az)*Math.cos(e),Math.sin(e),Math.cos(az)*Math.cos(e)).multiplyScalar(far);
+    ox=phone?-22/W:hr/2/W;oy=phone?-.035:.03;
   }else if(cur===TOOLS){const d=16.3/(T*asp);p.set(Math.sin(az)*.62,.78,Math.cos(az)*.62).multiplyScalar(d);ox=-.24;oy=0;
   }else{const q=P[cur];l.copy(q.g.position);const r=q.r*q.s*(cur===4?2.3:cur===3||cur===5?1.45:1);
     const s=l.clone().negate().normalize(),side=V().crossVectors(up,s).normalize();
@@ -88,7 +89,7 @@ function place(dt){
   beltHot+=((hov===TOOLS&&cur<0?1:0)-beltHot)*(1-Math.exp(-dt*11));dimB+=((hov>=0&&hov!==TOOLS&&cur<0?1:0)-dimB)*(1-Math.exp(-dt*9));
   dust.color.setScalar(1+beltHot*.06);dust.opacity=(.8+beltHot*.2-dimB*.5)*dust.userData.in;grow.value=1+beltHot*1.5;beltY-=dt*beltHot*.16*(still?0:1);
   sm.uniforms.t.value=time;sm.uniforms.dim.value=cur<0?Math.max(dimB,beltHot):0;glow.material.opacity=1-sm.uniforms.dim.value*.55;
-  orbits.children.forEach(l=>{const h=hov>=0&&hov<TOOLS&&cur<0&&ORB[hov]===l.userData.r;l.material.opacity+=((h?.7:hov>=0&&cur<0?.07:.15)-l.material.opacity)*(1-Math.exp(-dt*9))});
+  orbits.children.forEach(l=>{const h=hov>=0&&hov<TOOLS&&cur<0&&ORB[hov]===l.userData.r;l.material.opacity+=((h?.7:hov>=0&&cur<0?.07:faint)-l.material.opacity)*(1-Math.exp(-dt*9))});
 }
 const light=i=>{if(i===hov)return;hov=i;onLight(i)};
 cv.addEventListener('pointerleave',()=>light(-1));
@@ -121,12 +122,11 @@ const lift=e=>{if(!down||e.pointerId!==down.id)return;const d=down,was=held,fres
   else if(cur<0)vaz=Math.max(-4,Math.min(4,d.v))};
 cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
 
-let last=0,slow=0,seen=0,on=false,inView=true;new IntersectionObserver(e=>inView=e[0].isIntersecting).observe(cv);
+let last=0,on=false,inView=true;new IntersectionObserver(e=>inView=e[0].isIntersecting).observe(cv);
 function frame(ms){
   requestAnimationFrame(frame);if(!inView)return;
   const gap=ms-last,dt=Math.min(.05,gap/1000||0);last=ms;if(!paused&&!calm.matches)time+=dt;
-  /* on a device that can't keep up, draw fewer pixels rather than stutter */
-  if(gap<250&&++seen){slow+=gap;if(seen===50){const r=gl.getPixelRatio();if(slow/seen>26&&r>.8){gl.setPixelRatio(Math.max(.75,r*.75));gl.setSize(W,H,false)}slow=seen=0}}
+  if(sat)fit(gap);
   if(vaz&&!down){az+=vaz*dt;vaz*=Math.exp(-dt*2.2);if(Math.abs(vaz)<.002)vaz=0}
   if(on)born+=dt*rate;else return;
   if(!down)el+=(Math.max(.1,Math.min(1.35,el))-el)*(1-Math.exp(-dt*10));

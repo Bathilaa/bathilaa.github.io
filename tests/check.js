@@ -72,7 +72,7 @@ let b,flat;
   for(const[w,h]of[[320,568],[375,553],[393,660],[430,840],[844,390]])await test(`phone ${w}x${h}: scrolls normally, nothing sticks out or sits under the ship's line`,async()=>{
     const p=await open('/',{viewport:{width:w,height:h},hasTouch:true,isMobile:true});await ready(p);await p.waitForSelector('.pic img');assert(await wide(p)<=0,'scrolls sideways');
     const r=await p.evaluate(()=>{const line=document.querySelector('.rail').getBoundingClientRect().left,out=[];document.querySelectorAll('.hero h1,.hero p,.hero .go,.sec h2,.lead,.list:not(.pics) li>div,.kit h3,.full').forEach(e=>{const b=e.getBoundingClientRect();if(b.right>line+1||b.left<0)out.push(e.textContent.slice(0,20))});
-      return{out,pics:document.querySelectorAll('.pic img,.pic>svg:not(.ic)').length,heads:[...document.querySelectorAll('.sec')].map(s=>s.id)}});
+      const hero=document.querySelector('.hero .go').getBoundingClientRect().bottom;if(innerHeight>=553&&hero>innerHeight-100*(innerHeight>800))out.push('buttons too low '+hero);return{out,pics:document.querySelectorAll('.pic img,.pic>svg:not(.ic)').length,heads:[...document.querySelectorAll('.sec')].map(s=>s.id)}});
     assert.deepEqual(r.out,[]);assert.equal(r.pics,7);assert.deepEqual(r.heads,IDS);
     await p.evaluate(()=>scrollTo({top:1e6,behavior:'instant'}));await p.waitForTimeout(300);const end=await p.evaluate(()=>{const s=document.querySelector('.ship').getBoundingClientRect(),r=document.querySelector('.rail').getBoundingClientRect();return Math.abs(s.top+22-r.bottom)});assert(end<2,'ship should land at the end '+end);
     assert.deepEqual(p.bad,[]);await p.context().close()});
@@ -90,6 +90,16 @@ let b,flat;
     await swipe(200,g.y+200,0,-200);assert(await y()>at+80,'swiping up on a card still scrolls the page');
     await p.tap('header>.burger');await p.waitForTimeout(300);await p.tap('#pause');assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.row ul')).animationPlayState),'paused');
     assert.deepEqual(p.bad,[]);await p.context().close()});
+
+  await test('sharpness: a steady 30 frames a second keeps every pixel, and slow devices never go blurry',async()=>{
+    const p=await open('/');await ready(p);
+    const r=await p.evaluate(()=>{const run=(full,least,ms)=>{let r=full;const s=sharpness(full,least,x=>r=x);for(let i=0;i<600;i++)s(ms(r));return r};
+      return[run(3,2,()=>16.7),run(3,2,()=>33.4),run(3,2,()=>60),run(3,2,r=>r*r*20),run(2,1.5,()=>33.4),run(2,1.5,r=>r*r*40),run(1,1.5,()=>90)]});
+    assert.deepEqual(r,[3,3,3,2,2,1.5,1]);await p.context().close();
+    /* the whole page, held at 30 frames a second */
+    for(const[o,least]of[[{viewport:{width:440,height:841},deviceScaleFactor:3,hasTouch:true,isMobile:true},2],[{deviceScaleFactor:2},1.5]]){
+      const c=await b.newContext({viewport:{width:1280,height:760},...o}),q=await c.newPage();await q.addInitScript(()=>{const raf=requestAnimationFrame.bind(window);let last=0;window.requestAnimationFrame=f=>raf(function go(t){if(t-last<32&&t!==last)raf(go);else{last=t;f(t)}})});
+      await q.goto(base+'/');await ready(q);await q.waitForTimeout(20000);const k=await q.evaluate(()=>{const c=document.querySelector('#sky');return c.width/c.clientWidth});console.log('     drawn at '+k.toFixed(2)+'x');assert(k>=least-.01,'too few pixels '+k);await c.close()}});
 
   await test('phone: a shared link opens at its section, and reduced motion keeps still',async()=>{
     const p=await open('/#contact',{viewport:{width:393,height:660},hasTouch:true,isMobile:true,reducedMotion:'reduce'});await ready(p);await p.waitForSelector('.pic img');await p.waitForTimeout(300);

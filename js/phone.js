@@ -55,7 +55,7 @@ function bigPlanets(canvases,tints){
   {const n=1500,m=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshBasicMaterial(),n),o=new THREE.Object3D(),g=()=>(Math.random()+Math.random()+Math.random())/1.5-1;
     for(let i=0;i<n;i++){const a=i/n*Math.PI*2,q=2.35+g()*.2;o.position.set(Math.cos(a)*q,g()*.05,Math.sin(a)*q);o.scale.setScalar(.007+Math.random()*.014);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,new THREE.Color(tints[i/n*tints.length|0]))}
     m.frustumCulled=false;belt.add(m)}
-  let sat=null,paused=false,last=0,time=0,size=0,lost=false;
+  let sat=null,paused=false,last=0,time=0,size=0,lost=false,px=Math.min(devicePixelRatio,3);const fit=sharpness(px,2,r=>px=r);
   const its=canvases.map((cv,i)=>({cv,i,x:cv.getContext('2d'),on:false,spin:0,y:0,drag:null}));
   const see=new IntersectionObserver(es=>es.forEach(e=>{const o=its.find(o=>o.cv===e.target);if(e.isIntersecting&&!o.on&&!calm.matches&&!paused&&o.i!==4)o.spin=5;o.on=e.isIntersecting}),{threshold:.05});
   its.forEach(o=>{see.observe(o.cv);
@@ -64,8 +64,8 @@ function bigPlanets(canvases,tints){
     const up=e=>{if(o.drag?.id!==e.pointerId)return;o.spin=calm.matches||e.timeStamp-o.drag.t>90?0:Math.max(-9,Math.min(9,o.drag.v));o.drag=null};o.cv.addEventListener('pointerup',up);o.cv.addEventListener('pointercancel',up)});
   gl.domElement.addEventListener('webglcontextlost',()=>{lost=true;plain()});
   (function frame(ms){
-    if(lost)return;requestAnimationFrame(frame);const dt=Math.min(.05,(ms-last)/1000||0),rest=paused||calm.matches;last=ms;if(!rest)time+=dt;
-    for(const o of its){if(!o.on||o.i===4&&!sat)continue;const s=Math.round(o.cv.clientWidth*Math.min(devicePixelRatio,2));if(!s)continue;
+    if(lost)return;requestAnimationFrame(frame);const gap=ms-last,dt=Math.min(.05,gap/1000||0),rest=paused||calm.matches;last=ms;if(!rest)time+=dt;if(sat&&its.some(o=>o.on))fit(gap);
+    for(const o of its){if(!o.on||o.i===4&&!sat)continue;const s=Math.round(o.cv.clientWidth*px);if(!s)continue;
       if(o.cv.width!==s)o.cv.width=o.cv.height=s;if(size!==s)gl.setSize(size=s,s,false);
       if(!o.drag){o.y+=((rest||o.i===4?0:.09)+o.spin)*dt;o.spin*=Math.exp(-dt*1.5)}
       const i=o.i,q=P[i];P.forEach((p,k)=>p.g.visible=k===i);sun.visible=belt.visible=i===6;
