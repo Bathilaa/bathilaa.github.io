@@ -35,7 +35,8 @@ canvas.grab{cursor:grabbing}canvas.hot{cursor:pointer}canvas.cut{opacity:0;trans
 nav{display:flex;padding:4px;border-radius:18px}
 nav button{min-height:40px;padding:0 13px;border-radius:14px;font-size:15px}
 nav button[aria-current=true]{background:var(--hair)}
-@media(hover:hover){nav button:hover,.lab:hover,.round:hover{background:var(--hair)}}
+@media(hover:hover){nav button:hover,.round:hover,.full:hover{background:var(--hair)}.panel .more:hover{background:var(--ink)}}
+.lab.on,nav .on{background:var(--hair)}
 
 .glass{background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
   border:1px solid var(--rim);
@@ -56,9 +57,9 @@ h1{font:600 clamp(42px,5.6vw,72px)/1 var(--head);letter-spacing:-.03em}
 .panel.glass{-webkit-backdrop-filter:blur(26px) saturate(170%) brightness(.5);backdrop-filter:blur(26px) saturate(170%) brightness(.5)}
 .open .lab{opacity:0;visibility:hidden}
 
-.panel{position:absolute;z-index:3;right:max(20px,4vw);top:50%;width:min(480px,46%);max-height:calc(100% - 124px);margin-top:30px;border-radius:var(--r);opacity:0;visibility:hidden;transform:translateY(-50%) scale(.96);transform-origin:left center;transition:opacity 180ms ease,transform 260ms ease,visibility 0s 180ms;display:flex;flex-direction:column}
+.panel{position:absolute;z-index:3;right:max(20px,4vw);top:50%;width:min(480px,46%);max-height:calc(100% - 108px);margin-top:32px;border-radius:var(--r);opacity:0;visibility:hidden;transform:translateY(-50%) scale(.96);transform-origin:left center;transition:opacity 180ms ease,transform 260ms ease,visibility 0s 180ms;display:flex;flex-direction:column}
 .open .panel{opacity:1;visibility:visible;transform:translateY(-50%);transition:opacity 260ms ease 120ms,transform 480ms cubic-bezier(.23,1,.32,1) 120ms}
-.scroll{overflow-y:auto;padding:26px 26px 24px;overscroll-behavior:contain}
+.scroll{overflow:hidden auto;padding:0 26px 12px;overscroll-behavior:contain}
 .panel h2{font:600 34px/1.08 var(--head);letter-spacing:-.025em;padding-right:52px}
 .panel .lead{margin-top:10px;color:var(--soft)}
 .round{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:20px}
@@ -70,13 +71,27 @@ h1{font:600 clamp(42px,5.6vw,72px)/1 var(--head);letter-spacing:-.03em}
 .panel li p{font-size:14.5px;line-height:1.45;color:var(--soft)}
 .panel li.todo i{background:none;border:1.5px dashed var(--c);color:var(--c)}
 
-.fig{display:block;width:100%;height:auto;margin-top:10px;border-radius:12px}
-.kit{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid var(--hair)}
-.kit:first-of-type{margin-top:12px}.kit:last-child{padding-bottom:0}
-.kit>i{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;font-size:22px;background:var(--c);color:var(--bar)}
-.kit h3{align-self:center}
-.panel .kit ul{grid-column:2;display:flex;flex-wrap:wrap;gap:6px;margin:0}
-.panel .kit li{display:block;padding:3px 11px;border:1px solid var(--rim);border-radius:99px;background:var(--hair);font-size:14.5px;line-height:1.4}
+.body{display:flex;flex-direction:column;min-height:0;position:relative}
+.ph{padding:26px 26px 16px;border-bottom:1px solid var(--hair)}
+.panel .scroll ul{margin-top:0}.panel .scroll>ul>li:first-child{border-top:0}
+.below .scroll{-webkit-mask-image:linear-gradient(#000 calc(100% - 64px),transparent);mask-image:linear-gradient(#000 calc(100% - 64px),transparent)}
+.panel .body .more{display:none;position:absolute;top:auto;right:50%;bottom:10px;transform:translateX(50%);background:var(--accent);color:var(--on-accent)}
+.panel .more:active{transform:translateX(50%) scale(.97)}
+.body:has(.full) .more{bottom:66px}.panel .below .more{display:grid}
+.full{display:flex;align-items:center;justify-content:space-between;min-height:56px;padding:0 26px;border-top:1px solid var(--hair);font-weight:600;text-align:left;border-radius:0 0 var(--r) var(--r)}
+.full:active{transform:none}.full .ti{font-size:20px}
+
+.kit{padding:7px 0 8px;border-top:1px solid var(--hair)}.kit:first-child{border-top:0}
+.kit h3{display:flex;align-items:center;gap:10px;margin-bottom:5px}
+.kit h3 i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-size:17px;font-weight:400;background:var(--c);color:var(--bar)}
+/* two slow rows per section, one each way; they stop under the pointer and with the pause button */
+.row{display:flex;overflow:clip;margin-inline:-26px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 36px calc(100% - 36px),transparent)}
+.row+.row{margin-top:5px}
+.panel .row ul{display:flex;flex:none;justify-content:space-around;gap:6px;min-width:100%;padding-right:6px;animation:drift var(--t,40s) linear infinite}
+.row.back ul{animation-direction:reverse}
+.panel .row li{display:block;flex:none;padding:2px 11px;border:1px solid color-mix(in srgb,var(--c) 45%,transparent);border-radius:99px;background:color-mix(in srgb,var(--c) 13%,transparent);font-size:14px;line-height:1.4;white-space:nowrap}
+@keyframes drift{from{transform:translateX(-100%)}to{transform:none}}
+.kit:hover ul,.still .row ul{animation-play-state:paused}
 .tools{position:absolute;z-index:2;left:max(16px,4vw);right:max(16px,4vw);bottom:18px;display:flex;align-items:center;gap:12px;color:var(--soft);font-size:14px;pointer-events:none}
 .tools>*{pointer-events:auto}
 .route{display:none;margin-inline:auto;align-items:center;gap:2px;padding:4px;border-radius:26px;color:var(--ink)}
@@ -93,14 +108,14 @@ h1{font:600 clamp(42px,5.6vw,72px)/1 var(--head);letter-spacing:-.03em}
   nav{overflow-x:auto;border-radius:0;border-inline:0;padding-inline:14px;scrollbar-width:none}nav button{flex:none}
   .hero{width:auto;right:20px;top:112px;transform:none}.hero p{margin:10px 0 16px;font-size:16px}h1{font-size:42px}
   .open .hero{transform:translateX(-24px)}
-  .panel{left:10px;right:10px;width:auto;top:auto;bottom:72px;margin-top:0;max-height:50%;transform:translateY(24px) scale(.98);transform-origin:center top}
+  .panel{left:10px;right:10px;width:auto;top:auto;bottom:72px;margin-top:0;max-height:54%;transform:translateY(24px) scale(.98);transform-origin:center top}
   .open .panel{transform:none}
-  .scroll{padding:20px 18px}.panel h2{font-size:27px}.panel .round{top:10px;right:10px}
+  .ph{padding:16px 18px 12px}.scroll{padding:0 18px 10px}.full{padding:0 18px}.row{margin-inline:-18px}.panel h2{font-size:27px}.panel .round{top:10px;right:10px}
   .lab{font-size:14px}
   .stop{width:32px}
   .tools{bottom:12px}
 }
-@media(prefers-reduced-motion:reduce){*{transition-duration:1ms!important;transition-delay:0s!important}}
+@media(prefers-reduced-motion:reduce){.row{-webkit-mask-image:none;mask-image:none;margin-inline:0}.panel .row ul{animation:none;flex:1;flex-wrap:wrap;justify-content:flex-start}.row ul+ul{display:none!important}*{transition-duration:1ms!important;transition-delay:0s!important}}
 @media(prefers-reduced-transparency:reduce){.glass,.panel.glass{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 </head>
@@ -114,7 +129,7 @@ h1{font:600 clamp(42px,5.6vw,72px)/1 var(--head);letter-spacing:-.03em}
     <div class="acts"><button class="go main" data-go="0">See my projects</button><button class="go glass" data-go="5">Get in touch</button></div>
   </div></section>
   <div id="labels"></div>
-  <section class="panel glass" id="panel" tabindex="-1" aria-live="polite"><button class="round" id="close" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button><div class="scroll" id="body"></div></section>
+  <section class="panel glass" id="panel" tabindex="-1" aria-live="polite"><button class="round" id="close" aria-label="Close"><i class="ti ti-x" aria-hidden="true"></i></button><div class="body" id="body"></div></section>
   <div class="tools">
     <button class="round glass" id="pause" aria-label="Pause the planets"><i class="ti ti-player-pause" aria-hidden="true"></i></button>
     <span class="hint" id="hint"></span>
@@ -126,44 +141,44 @@ h1{font:600 clamp(42px,5.6vw,72px)/1 var(--head);letter-spacing:-.03em}
 {
 const $=i=>document.getElementById(i),root=document.documentElement,site=$('site');
 const S=[
- {n:'Projects',c:'#8fe3a8',lead:'Things I’ve built.',li:[
-  ['cloud-rain','Is it just me? Weather hunches, fact-checked','NASA Space Apps Challenge 2026, with Naveen Herath. 45 years of NASA data.'],
-  ['language','Video translation','Slide text, speech and subtitles, translated end to end.'],
-  ['train','TfL passenger flow','Daily passenger flow predicted from 2019 to 2024.'],
-  ['chart-dots-3','Black-box optimisation','Improved six of eight unknown functions in ten rounds.']]},
- {n:'About',c:'#6fc7e8',lead:'I work where data, machine learning and software meet.',li:[
-  ['briefcase','Software Engineer Intern','Skaleminds, 2026 to now'],
-  ['school','Machine Learning and AI','Professional Certificate, Imperial College London'],
-  ['school','Data Science, MSc','University of Birmingham'],
-  ['telescope','Physics with Astrophysics, BSc','Queen Mary University of London']]},
- {n:'Writing',c:'#d9c6ff',lead:'What I write, and what I think you should read.',li:[
-  ['brain','Your Brain on ChatGPT','Kosmyna and others, 2025. What happens to the brain when you write essays with an AI assistant.'],
-  ['book','More papers and books','Placeholder for your next picks',1],
-  ['pencil','First post','Placeholder for your writing',1]]},
- {n:'Travel',c:'#7fe0bd',lead:'I travel solo. These are the places I’ve been.',li:[
-  ['photo','First place','Placeholder for your photos',1],
-  ['photo','Second place','Placeholder for your photos',1],
-  ['photo','Third place','Placeholder for your photos',1]]},
+ {n:'Projects',c:'#8fe3a8',page:'All projects, in full',lead:'Things I’ve built, and what they do.',li:[
+  ['cloud-rain','Is it just me? Weather hunches, fact-checked','Are summers really getting longer? This site tests hunches like that against 45 years of NASA data. Built with Naveen Herath for NASA Space Apps 2026.'],
+  ['language','Translating videos, start to finish','Puts an e-learning video into another language: the slides, the voice and the subtitles. I built the vision and speech parts.'],
+  ['train','How busy will the Tube be?','Predicts daily passenger numbers across the TfL network from weather, bank holidays and Covid restrictions.'],
+  ['chart-dots-3','Finding the peak without a map','Eight hidden functions, one guess a week for each. After ten rounds I’d beaten the starting best on six of them.']]},
+ {n:'About',c:'#6fc7e8',lead:'I started with exoplanets, moved into data science, and now I build software.',li:[
+  ['briefcase','Software Engineer Intern at Skaleminds','Since 2026. Computer vision and API integration, mostly in Python.'],
+  ['sparkles','Machine Learning and AI, Imperial College London','Professional Certificate. The black-box optimisation project came from here.'],
+  ['chart-dots','MSc Data Science, University of Birmingham','My dissertation was on catching bank transfer scams.'],
+  ['telescope','BSc Physics with Astrophysics, Queen Mary','My dissertation was on WASP-121 b, a planet orbiting another star.']]},
+ {n:'Writing',c:'#d9c6ff',page:'Reading list and posts',lead:'What I’m reading, and soon what I’m writing.',li:[
+  ['brain','Your Brain on ChatGPT','Researchers recorded people’s brain activity as they wrote essays with ChatGPT, with a search engine, or with no help at all.'],
+  ['book','More papers and books','Waiting for your next picks',1],
+  ['pencil','First post','Waiting for your writing',1]]},
+ {n:'Travel',c:'#7fe0bd',page:'All travel photos',lead:'I travel solo and bring back photos.',li:[
+  ['photo','First place','Waiting for your photos',1],
+  ['photo','Second place','Waiting for your photos',1],
+  ['photo','Third place','Waiting for your photos',1]]},
  {n:'People',c:'#ff8fae',lead:'Four moons for four people who inspire me, and the playlist I run to.',li:[
-  ['telescope','Professor Sara Seager','Placeholder for why Sara inspires you',1],
-  ['math-function','Hannah Fry','Placeholder for why Hannah inspires you',1],
-  ['bulb','Michael Stevens','Placeholder for why Michael inspires you',1],
-  ['atom','Dr Linda Cremonesi','Placeholder for why Linda inspires you',1],
-  ['run','RUN','Placeholder for your Apple Music playlist',1]]},
- {n:'Contact',c:'#e9f4ff',lead:'For opportunities, or a chat about my work.',li:[
+  ['telescope','Sara Seager','Astrophysicist at MIT who studies planets around other stars.'],
+  ['math-function','Hannah Fry','Mathematician and broadcaster who makes maths feel human.'],
+  ['bulb','Michael Stevens','The creator of Vsauce, who makes odd questions irresistible.'],
+  ['atom','Linda Cremonesi','Particle physicist at Queen Mary, where I did my BSc.'],
+  ['run','RUN','Waiting for your Apple Music playlist',1]]},
+ {n:'Contact',c:'#e9f4ff',lead:'Voyager 1 carries a golden record, a message for whoever finds it. Here’s how to send me one.',li:[
   ['mail','Email','bathila25@gmail.com'],
   ['brand-linkedin','LinkedIn','linkedin.com/in/bathila-jayasiri'],
   ['brand-github','GitHub','github.com/Bathilaa'],
-  ['calendar','Schedule a call','Placeholder for your booking page',1]]},
- {n:'Research',c:'#ff9a62',lead:'Questions I’ve tested with data, from AI oversight to exoplanets.',li:[
-  ['user-check','Does approval speed show whether someone read an AI agent’s request?','Independent research with Apart Research, December 2026. A pre-registered pilot: 13 volunteers, 193 decisions. All 16 approvals of a planted dangerous request were too fast to have been read.',0,'img/rubber-stamp.png'],
-  ['shield-search','Detecting authorised push payment fraud','MSc dissertation, University of Birmingham. Five approaches compared. LightGBM reached 97.8% recall and 84.9% precision.'],
-  ['planet','Modelling an exoplanet’s transit','BSc dissertation, Queen Mary. WASP-121 b across 24 wavelength channels. This planet is modelled on it.']]},
- {n:'Tool belt',c:'#c9b8ff',lead:'What I reach for, in five groups. Each one is a stretch of the belt.',li:[]}];
+  ['calendar','Schedule a call','Waiting for your booking link',1]]},
+ {n:'Research',c:'#ff9a62',page:'All research, with methods and limits',lead:'Three questions I’ve tested with data.',li:[
+  ['user-check','Do people read what AI agents ask them to approve?','In a small pilot with 13 volunteers, all 16 approvals of a planted dangerous request came too fast to have been read. An early, exploratory result, with Apart Research.'],
+  ['shield-search','Can a model catch bank transfer scams?','My MSc dissertation compared five approaches on synthetic UK banking data. The best one caught 97.8% of the fraud, and 84.9% of its alerts were right.'],
+  ['planet','What is an exoplanet’s atmosphere made of?','My BSc dissertation studied WASP-121 b as it crossed its star, in 24 wavelengths of light. This planet is modelled on it.']]},
+ {n:'Tool belt',c:'#c9b8ff',lead:'The skills I reach for most.',li:[]}];
 const SK=[
  ['Data science and stats','chart-dots','#ffb989',['Python','SQL','pandas','NumPy','SciPy','Matplotlib','Data wrangling','Exploratory analysis','Statistical modelling','Regression','Time series','Data visualisation']],
  ['Machine learning and AI','sparkles','#ff9fb6',['scikit-learn','XGBoost','LightGBM','SHAP','Feature engineering','Hyperparameter tuning','Model evaluation','Fraud detection','Computer vision','MLOps']],
- ['Building things','code','#9ad6ff',['JavaScript','FastAPI','API integration','OpenCV','EasyOCR','Whisper','Gemini API']],
+ ['Building things','code','#9ad6ff',['JavaScript','FastAPI','API integration','OpenCV','EasyOCR','Whisper','Machine translation','Text to speech','Gemini API']],
  ['Research','microscope','#d9c6ff',['Bayesian inference','MCMC','Monte Carlo simulation','Parameter estimation','Bootstrap intervals','Pre-registration','Literature review','Scientific writing']],
  ['Space and physics','planet','#a5e6c8',['Astrophysics','Exoplanet atmospheres','Transit light curves','Transmission spectroscopy','Atmospheric modelling','Gaussian processes','Mathematical physics']]],ORDER=[0,6,7,1,2,3,4,5];
 $('nav').innerHTML=ORDER.map(i=>`<button data-go="${i}">${S[i].n}</button>`).join('');
@@ -184,16 +199,29 @@ function go(i,focus){
   document.querySelectorAll('nav button,.stop').forEach(b=>b.setAttribute('aria-current',+b.dataset.go===i));
   $('prev').disabled=i<0;$('next').disabled=i===S.length-1;
   if(i>=0){const s=S[i];
-    $('body').innerHTML=`<h2>${s.n}</h2><p class="lead">${s.lead}</p><ul style="--c:${s.c}">`+s.li.map(l=>`<li${l[3]?' class="todo"':''}><i class="ti ti-${l[0]}" aria-hidden="true"></i><div><h3>${l[1]}</h3><p>${l[2]}</p>${l[4]?`<img class="fig" src="${l[4]}" width="1064" height="744" alt="Chart of decision time against request length. Every planted request that was approved falls in the too fast to have read zone.">`:''}</div></li>`).join('')+'</ul>'+(i===7?SK.map(([n,ic,c,v])=>`<div class="kit" style="--c:${c}"><i class="ti ti-${ic}" aria-hidden="true"></i><h3>${n}</h3><ul>${v.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join(''):'');
-    $('body').scrollTop=0;if(focus)$('panel').focus({preventScroll:true});
+    const chip=v=>v.map(x=>`<li>${x}</li>`).join('');
+    /* each row is the same skills twice, so it can loop without a gap */
+    const row=(v,b)=>`<div class="row${b?' back':''}"><ul>${chip(v)}</ul><ul aria-hidden="true">${chip(v)}</ul></div>`;
+    $('body').innerHTML=`<div class="ph"><h2>${s.n}</h2><p class="lead">${s.lead}</p></div><div class="scroll" id="scroll">`+
+     (i===7?SK.map(([n,ic,c,v])=>`<div class="kit" style="--c:${c}"><h3><i class="ti ti-${ic}" aria-hidden="true"></i>${n}</h3>${row(v.filter((_,k)=>k%2<1))}${row(v.filter((_,k)=>k%2),1)}</div>`).join('')
+     :`<ul style="--c:${s.c}">`+s.li.map(l=>`<li${l[3]?' class="todo"':''}><i class="ti ti-${l[0]}" aria-hidden="true"></i><div><h3>${l[1]}</h3><p>${l[2]}</p></div></li>`).join('')+'</ul>')
+     +`</div><button class="round more" id="more" aria-label="Show more" tabindex="-1"><i class="ti ti-chevron-down" aria-hidden="true"></i></button>`
+     +(s.page?`<button class="full" id="full">${s.page}<i class="ti ti-arrow-right" aria-hidden="true"></i></button>`:'');
+    document.querySelectorAll('.row').forEach(q=>q.style.setProperty('--t',q.firstChild.offsetWidth/13+'s'));
+    $('scroll').onscroll=ends;ends();if(focus)$('panel').focus({preventScroll:true});
   }else if(focus&&back?.isConnected)back.focus({preventScroll:true});
 }
+/* fade the last line and show an arrow only while something is still hidden below */
+function ends(){const b=$('scroll');if(b)$('body').classList.toggle('below',b.scrollHeight-b.clientHeight-b.scrollTop>6)}
+new ResizeObserver(ends).observe($('panel'));
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.go!=null)go(+b.dataset.go,e.detail===0);
   else if(b.id==='close'||b.id==='home')go(-1,true);
+  else if(b.id==='more')$('scroll').scrollBy({top:$('scroll').clientHeight*.75,behavior:calm.matches?'auto':'smooth'});
+  else if(b.id==='full')b.textContent='This page comes with the real build';
   else if(b.id==='prev')go(cur-1);else if(b.id==='next')go(cur+1);
-  else if(b.id==='pause'){paused=!paused;b.setAttribute('aria-label',paused?'Play the planets':'Pause the planets');b.firstChild.className='ti ti-player-'+(paused?'play':'pause')}
+  else if(b.id==='pause'){paused=!paused;site.classList.toggle('still',paused);b.setAttribute('aria-label',paused?'Play the planets':'Pause the planets');b.firstChild.className='ti ti-player-'+(paused?'play':'pause')}
 });
 addEventListener('keydown',e=>{
   if(e.key==='Escape')go(-1,true);
@@ -212,7 +240,7 @@ float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
 float fbm(vec3 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}`;
 const VS='varying vec3 O,N,W;void main(){O=normalize(position);N=normalize(mat3(modelMatrix)*normal);vec4 w=modelMatrix*vec4(position,1.);W=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}';
 const FS=NOISE+`
-varying vec3 O,N,W;uniform vec3 a,b,c,d,L;uniform float kind,style,t;
+varying vec3 O,N,W;uniform vec3 a,b,c,d,L;uniform float kind,style,t,hot;
 vec3 surf(vec3 p){
  float n=fbm(p*2.2+3.);
  if(kind<.5){float y=p.y*5.+fbm(vec3(p.x*2.5,p.y*7.,p.z*2.5)+t*.05)*2.4;float s=.5+.5*sin(y*2.1);
@@ -240,14 +268,15 @@ void main(){
   float win=smoothstep(.93,.96,dot(q,normalize(vec3(-.52,.62,.59))));
   lit+=vec3(1.)*(sp*.9+win*.2)+c*pow(max(dot(n,normalize(vec3(.5,.3,-.75))),0.),3.)*.55;
  }
+ lit=lit*(1.+hot*.16)+mix(b,c,.6)*hot*pow(1.-nv,2.2)*.75;
  gl_FragColor=vec4(pow(lit,vec3(1./1.12)),1.);}`;
 const HOT=['#7a1f3d','#e8613c','#ffc27a','#5a1036'];
 const PAL=[['#0f5c56','#3fb98a','#dcf5ac','#0c4650'],['#123a86','#2f86c9','#7cc48c','#d8c48a'],['#8f7fd6','#e8dcff','#ffd9c2','#ffffff'],['#1c6f86','#f0c48f','#e07f62','#8c4668'],['#a8386b','#ff8f9d','#ffd3b8','#ffffff'],['#9cc9ea','#ffffff','#d8f0ff','#ffffff'],HOT];
-const RAD=[.86,.74,.68,.7,.62,.44,.84],ORB=[4.5,9.8,9.8,12.7,12.7,9.8,4.5],SPD=[.065,.045,.045,.035,.035,.045,.065],A0=[5.75,1.6,4.74,2.2,5.34,3.17,2.61],BELT=7.1;
+const RAD=[.86,.74,.68,.7,.62,.62,.84],ORB=[5.1,9.9,9.9,12.8,12.8,12.8,5.1],SPD=[.065,.045,.045,.035,.035,.035,.065],A0=[5.75,1.75,4.89,2.25,4.42,6.72,2.61],BELT=7.5;
 const ball=new THREE.SphereGeometry(1,96,64),mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);p.add(o);return o};
-const pal=i=>{const o={kind:{value:i===6?0:i||.4},style:{value:0},t:{value:0},L:{value:V(1)}};['a','b','c','d'].forEach((k,j)=>o[k]={value:C(PAL[i][j])});return o};
+const pal=i=>{const o={kind:{value:i===6?0:i||.4},style:{value:0},t:{value:0},hot:{value:0},L:{value:V(1)}};['a','b','c','d'].forEach((k,j)=>o[k]={value:C(PAL[i][j])});return o};
 const P=S.slice(0,7).map((s,i)=>{const g=new THREE.Group();scene.add(g);const u=pal(i),m=mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),g);
-  m.rotation.z=[.35,.4,.1,.3,-.2,0,.12][i];m.userData.i=i;return{g,m,u,a:A0[i]||0,w:0,r:RAD[i],s:1}});
+  m.rotation.z=[.35,.4,.1,.3,-.2,0,.12][i];m.userData.i=i;return{g,m,u,a:A0[i]||0,w:0,r:RAD[i],s:1,h:0}});
 /* WASP-121 b is stretched towards its star */
 P[6].m.scale.set(1.1,1,1);
 /* rings set like lines of text */
@@ -256,20 +285,28 @@ const ring=mesh(new THREE.RingGeometry(1.35,2.35,160,1),new THREE.ShaderMaterial
 ring.rotation.set(-1.22,.32,0);
 /* moons: one for travel, four for the people */
 const moons=[];[[3,1.75,.2,'#ffe3bd'],[4,1.6,.15,'#ffe0c9'],[4,2,.19,'#c9b8ff'],[4,2.45,.14,'#9fe0d8'],[4,2.8,.17,'#ffb0c4']].forEach(([p,d,r,c],j)=>{const u=pal(4);u.a.value=C(c).multiplyScalar(.7);u.b.value=C(c);u.c.value=C('#ffffff');moons.push({m:mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),P[p].g),p,d,r,u,o:j*1.9})});
-/* the contact satellite: gold body, two solar wings, and a dish turned towards you */
+/* Contact is Voyager 1: a big white dish, long booms and the golden record */
 scene.add(new THREE.AmbientLight('#8f86d8',.38),new THREE.PointLight('#ffb27a',.3));
 const key=new THREE.DirectionalLight('#ffffff',.6);key.position.set(-4,8,6);scene.add(key);
 const sat=new THREE.Group();P[5].g.add(sat);P[5].m.visible=false;
-{const mt=(c,o)=>new THREE.MeshPhongMaterial({color:c,shininess:70,specular:'#2a2a3c',...o}),bx=(w,h,d,m,x=0,y=0,z=0)=>{const o=mesh(new THREE.BoxGeometry(w,h,d),m,sat);o.position.set(x,y,z);return o};
- const x=document.createElement('canvas');x.width=256;x.height=128;const k=x.getContext('2d');k.fillStyle='#2f62c8';k.fillRect(0,0,256,128);k.fillStyle='#5b93f0';for(let i=0;i<6;i++)for(let j=0;j<3;j++)if((i+j)%2)k.fillRect(i*42.7,j*42.7,42.7,42.7);
- k.strokeStyle='#cfe3ff';k.lineWidth=5;for(let i=0;i<=6;i++){k.beginPath();k.moveTo(i*42.7,0);k.lineTo(i*42.7,128);k.stroke()}for(let j=0;j<=3;j++){k.beginPath();k.moveTo(0,j*42.7);k.lineTo(256,j*42.7);k.stroke()}
- const map=new THREE.CanvasTexture(x);map.anisotropy=8;const wing=mt('#ffffff',{map,emissive:'#101c48'}),gold=mt('#f0a83c',{emissive:'#2a1206'}),white=mt('#dcd6f5',{side:2,emissive:'#1c1836'});
- bx(1.15,1.35,1.1,gold);bx(1.22,.16,1.17,white,0,.42);bx(1.22,.16,1.17,white,0,-.42);
- [-1,1].forEach(d=>{bx(.5,.09,.09,white,d*.8);bx(2.1,1.15,.06,wing,d*2.08)});
- const dish=mesh(new THREE.SphereGeometry(.95,40,16,0,6.2832,0,.95),white,sat);dish.rotation.x=-Math.PI/2;dish.position.z=1.5;
- const arm=mesh(new THREE.CylinderGeometry(.035,.035,.75),white,sat);arm.rotation.x=Math.PI/2;arm.position.z=.95;mesh(new THREE.SphereGeometry(.12,20,14),gold,sat).position.z=1.36;
- const mast=mesh(new THREE.CylinderGeometry(.03,.03,.7),white,sat);mast.position.y=1;mesh(new THREE.SphereGeometry(.09,16,12),mt('#ff9fb6',{emissive:'#a83a58'}),sat).position.y=1.38}
-/* two planets share each orbit, on opposite sides, so they never bunch up */
+{const mt=(c,o)=>new THREE.MeshPhongMaterial({color:c,shininess:60,specular:'#2a2a3c',...o}),white=mt('#e9e5fa',{side:2,emissive:'#2a2548'}),dark=mt('#4a4468',{emissive:'#12102a'}),gold=mt('#f0a83c',{emissive:'#3a1c06'}),foil=mt('#8d7fb8',{emissive:'#1a1638',flatShading:true});
+ const add=(g,m,x=0,y=0,z=0)=>{const o=mesh(g,m,sat);o.position.set(x,y,z);return o};
+ /* a rod between two points */
+ const rod=(a,b,w,m=white)=>{const p=V(...a),q=V(...b),o=mesh(new THREE.CylinderGeometry(w,w,p.distanceTo(q),10),m,sat);o.position.copy(p).lerp(q,.5);o.quaternion.setFromUnitVectors(V(0,1,0),q.sub(p).normalize());return o};
+ const R=2.6;add(new THREE.SphereGeometry(R,56,20,0,6.2832,0,.53).rotateX(-Math.PI/2),white,0,0,R-.35);
+ add(new THREE.CylinderGeometry(.24,.17,.3,24).rotateX(Math.PI/2),white,0,0,1.0);[0,1,2].forEach(i=>{const a=i*2.094+.5;rod([Math.cos(a)*.95,Math.sin(a)*.95,-.12],[Math.cos(a)*.15,Math.sin(a)*.15,.92],.025)});
+ add(new THREE.CylinderGeometry(.74,.74,.55,10).rotateX(Math.PI/2),foil,0,0,-.82);add(new THREE.CylinderGeometry(.5,.62,.3,10).rotateX(Math.PI/2),dark,0,0,-.52);
+ /* the golden record, on the side that faces you */
+ const c=document.createElement('canvas');c.width=c.height=256;const k=c.getContext('2d');k.fillStyle='#ffd27a';k.fillRect(0,0,256,256);k.strokeStyle='#b87a22';k.lineWidth=3;for(let q=30;q<122;q+=11){k.beginPath();k.arc(128,128,q,0,7);k.stroke()}k.fillStyle='#8a5514';k.beginPath();k.arc(128,128,12,0,7);k.fill();
+ const rec=add(new THREE.CircleGeometry(.42,48),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c)}),.77,0,-.82);rec.rotation.y=Math.PI/2;
+ add(new THREE.CylinderGeometry(.45,.45,.05,48).rotateZ(Math.PI/2),gold,.735,0,-.82);
+ /* magnetometer boom, with its lattice drawn as rings */
+ rod([0,.6,-.8],[-.4,2.7,-1.05],.028);for(let i=1;i<9;i++){const q=i/9;add(new THREE.TorusGeometry(.075,.014,6,14).rotateX(Math.PI/2),white,-.4*q,.6+2.1*q,-.8-.25*q)}add(new THREE.BoxGeometry(.16,.2,.16),gold,-.4,2.7,-1.05);
+ /* power sources on one arm, cameras on the other */
+ rod([0,-.6,-.8],[-1.2,-1.5,-1],.04);const ax=V(-1.2,-.9,-.2).normalize();[0,1,2].forEach(i=>{const o=add(new THREE.CylinderGeometry(.19,.19,.42,14),dark);o.position.set(-1.2,-1.5,-1).addScaledVector(ax,.24+i*.47);o.quaternion.setFromUnitVectors(V(0,1,0),ax)});
+ rod([.3,-.6,-.8],[1.1,-2.1,-1.1],.04);add(new THREE.BoxGeometry(.5,.36,.42),foil,1.15,-2.25,-1.1);add(new THREE.CylinderGeometry(.11,.11,.4,16).rotateX(Math.PI/2),dark,1.1,-2.25,-.8);
+ rod([0,-.6,-1],[.9,1.2,-3],.014);rod([0,-.6,-1],[-.9,1.2,-3],.014)}
+/* planets on the same orbit keep an equal distance, so they never bunch up */
 /* the star */
 const sun=new THREE.Group();scene.add(sun);const sm=new THREE.ShaderMaterial({uniforms:{t:{value:0}},vertexShader:VS,fragmentShader:NOISE+'varying vec3 O,N,W;uniform float t;void main(){float n=fbm(O*3.4+vec3(0.,t*.12,0.)),g=fbm(O*8.+n*2.);float nv=max(dot(normalize(N),normalize(cameraPosition-W)),0.);vec3 k=mix(vec3(1.,.52,.22),vec3(1.,.8,.48),smoothstep(.3,.62,n));k=mix(k,vec3(1.,.95,.8),smoothstep(.45,.75,g)*.7);k=mix(vec3(1.,.48,.32),k,smoothstep(0.,.55,nv));gl_FragColor=vec4(k,1.);}'});
 mesh(ball,sm,sun);
@@ -284,25 +321,25 @@ const line=(pts,c,o)=>{const l=new THREE.LineLoop(new THREE.BufferGeometry().set
 const circ=r=>Array.from({length:240},(_,i)=>V(Math.cos(i/120*Math.PI)*r,0,Math.sin(i/120*Math.PI)*r));
 const orbits=new THREE.Group();scene.add(orbits);new Set(ORB).forEach(r=>r&&orbits.add(line(circ(r),'#b9b0ff',.15)));
 /* the tool belt: a fine band of dust, tinted in five stretches, one for each group of skills */
-const belt=new THREE.Group();scene.add(belt);
-{const n=3200,m=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),new THREE.MeshBasicMaterial({transparent:true,opacity:.8}),n),o=new THREE.Object3D(),k=C('#7466b4'),g=()=>(Math.random()+Math.random()+Math.random())/1.5-1;
+const belt=new THREE.Group(),dust=new THREE.MeshBasicMaterial({transparent:true,opacity:.8});scene.add(belt);
+{const n=3200,m=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),dust,n),o=new THREE.Object3D(),k=C('#7466b4'),g=()=>(Math.random()+Math.random()+Math.random())/1.5-1;
  for(let i=0;i<n;i++){const a=i/n*6.2832,q=BELT+g()*.42;o.position.set(Math.cos(a)*q,g()*.07,Math.sin(a)*q);o.scale.setScalar(.009+Math.random()*.015);o.updateMatrix();m.setMatrixAt(i,o.matrix);
   const f=i/n*SK.length,j=f|0,e=Math.max(0,(f-j-.8)/.2);m.setColorAt(i,C(SK[j][2]).lerp(C(SK[(j+1)%SK.length][2]),e).lerp(k,.15))}m.frustumCulled=false;belt.add(m)}
 const beltAt=(a,o)=>o.set(Math.cos(a-belt.rotation.y)*BELT,0,Math.sin(a-belt.rotation.y)*BELT);belt.rotation.y=-.9;
 
 /* camera on critically damped springs: px py pz lx ly lz ox oy */
 const now=new Float64Array(8),vel=new Float64Array(8),to=new Float64Array(8);
-let az=.5,el=.56,vaz=0,W=1,H=1,asp=1,small=false,scrub=0,time=0,flow=1;
+let sunR=2.25,az=.5,el=.56,vaz=0,W=1,H=1,asp=1,small=false,scrub=0,time=0,flow=1;
 const GAP=17,lineX=i=>(i+1)*GAP,up=V(0,1,0),tmp=V(),tp=V();
 function target(){
   const T=Math.tan(17.5*Math.PI/180);let p=V(),l=V(),ox=0,oy=0;
   if(look==='flyby'){const x=lineX(cur)+scrub;const d=small?(cur<0?20:29):13;p.set(x,.3,d);l.set(x,0,0);
     ox=small?0:(cur<0?.2:-.24);oy=small?(cur<0?.24:-.225):0;
-  }else if(cur<0){const e=look==='chart'?1.5:small?Math.min(1.35,el+.45):el,hr=Math.max(20,W*.05)+(W<1100?320:390),fit=Math.max(16.4/(T*asp)*(small?1:(W<1100?.95:.83)*W/(W-hr)),look==='chart'?16.2/T:11/T);
+  }else if(cur<0){const e=look==='chart'?1.5:small?Math.min(1.35,el+.45):el,hr=Math.max(20,W*.05)+(W<1100?320:390),fit=Math.max(17/(T*asp)*(small?1:(W<1100?.95:.83)*W/(W-hr)),look==='chart'?16.2/T:11/T);
     const z=look==='chart'?0:az;p.set(Math.sin(z)*Math.cos(e),Math.sin(e),Math.cos(z)*Math.cos(e)).multiplyScalar(fit);
     ox=small?0:hr/2/W;oy=small?.17:look==='chart'?.035:.03;
   }else if(cur===7){const d=8.6/(T*asp)*(small?1:1.9);p.set(Math.sin(az)*.62,.78,Math.cos(az)*.62).multiplyScalar(d);ox=small?0:-.24;oy=small?-.24:0;
-  }else{const q=P[cur];l.copy(q.g.position);const r=q.r*q.s*(cur===5?(small?2.8:2.1):cur===2||cur===4?1.45:1);
+  }else{const q=P[cur];l.copy(q.g.position);const r=q.r*q.s*(cur===5?(small?2.3:2):cur===2||cur===4?1.45:1);
     const s=l.clone().negate().normalize(),side=V().crossVectors(up,s).normalize();
     p.copy(s).multiplyScalar(.5).addScaledVector(side,.8).addScaledVector(up,look==='chart'?.9:.28).normalize().multiplyScalar(r*(small?9.5:6.6)).add(l);
     ox=small?0:-.24;oy=small?-.24:0}
@@ -319,7 +356,8 @@ function place(dt){
   belt.rotation.y-=dt*.02*flow;orbits.visible=cur!==7;
   P.forEach((q,i)=>{
     if(held!==i){q.a+=(SPD[i]*flow*(ch?.6:1)+q.w)*dt;q.w*=Math.exp(-dt*1.1)}
-    q.s=small?1.5:1.15;
+    const ease=1-Math.exp(-dt*11);q.h+=((hov===i&&cur<0?1:0)-q.h)*ease;q.u.hot.value=q.h;if(i===5)key.intensity=.6+q.h*.22;
+    q.s=(small?1.5:1.15)*(1+q.h*.13);
     if(fly)q.g.position.set(lineX(i),0,0);
     else q.g.position.set(Math.cos(q.a)*ORB[i],0,Math.sin(q.a)*ORB[i]);
     q.g.scale.setScalar(q.r*q.s);q.m.rotation.x=ch?1.15:0;
@@ -329,10 +367,16 @@ function place(dt){
     else if(!still)q.m.rotation.y+=dt*[.06,.07,.06,.08,.07,.2,0][i];
   });
   moons.forEach(o=>{const a=o.o+time*.5/o.d;o.m.position.set(Math.cos(a)*o.d,Math.sin(a+o.o)*.35,Math.sin(a)*o.d);o.m.scale.setScalar(o.r);o.u.style.value=st;o.u.L.value.copy(P[o.p].u.L.value)});
-  sun.position.set(fly?0:0,0,0);sun.scale.setScalar(fly?3.7:1.4);sun.visible=true;
-  sat.lookAt(cam.position);sat.rotateY(-.55+Math.sin(time*.35)*.22);sat.rotateX(.22);sat.rotateZ(.2);
+  sunR+=((cur<0||cur===7?2.25:small?.01:1.2)-sunR)*(1-Math.exp(-dt*5));sun.position.set(fly?0:0,0,0);sun.scale.setScalar(fly?3.7:sunR);sun.visible=true;
+  sat.lookAt(cam.position);sat.rotateZ(-.5);sat.rotateY(-.95+Math.sin(time*.3)*.14);sat.rotateX(.1);
+  beltHot+=((hov===7&&cur<0?1:0)-beltHot)*(1-Math.exp(-dt*11));dust.color.setScalar(1+beltHot*.3);dust.opacity=.8+beltHot*.2;
   sm.uniforms.t.value=time;
 }
+/* one highlight for a planet, its name and its menu item, wherever the pointer is */
+let hov=-1,beltHot=0;const light=i=>{if(i===hov)return;hov=i;document.querySelectorAll('.lab,nav button').forEach(b=>b.classList.toggle('on',+b.dataset.go===i))};
+for(const box of[$('labels'),$('nav')]){const on=e=>e.pointerType!=='touch'&&light(+(e.target.closest('[data-go]')?.dataset.go??-1));
+ box.addEventListener('pointerover',on);box.addEventListener('pointerleave',()=>light(-1));box.addEventListener('focusin',e=>e.target.matches(':focus-visible')&&light(+e.target.dataset.go));box.addEventListener('focusout',()=>light(-1))}
+cv.addEventListener('pointerleave',()=>light(-1));
 /* pointer */
 const ray=new THREE.Raycaster(),pt=new THREE.Vector2(),plane=new THREE.Plane(up,0);let held=-1,down=null;
 const aim=e=>{const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/W*2-1,1-(e.clientY-r.top)/H*2);ray.setFromCamera(pt,cam)};
@@ -342,7 +386,7 @@ const angAt=e=>{aim(e);return ray.ray.intersectPlane(plane,tmp)?Math.atan2(tmp.z
 cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const i=hit(e);down={x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:e.timeStamp,i,moved:false,v:0};vaz=0;
   if((look==='chart'||look==='glass')&&cur<0&&i>=0){held=i;P[i].w=0;down.off=P[i].a-angAt(e);down.v=0}cv.classList.add('grab')});
 cv.addEventListener('pointermove',e=>{
-  if(!down){const h=hit(e),b=h<0&&onBelt(e);cv.classList.toggle('hot',cur<0&&h>=0||b);return}
+  if(!down){const h=hit(e),b=h<0&&onBelt(e);cv.classList.toggle('hot',cur<0&&h>=0||b);if(e.pointerType!=='touch')light(cur<0?(b?7:h):-1);return}
   const dx=e.clientX-down.lx,dy=e.clientY-down.ly,dt=Math.max(.004,(e.timeStamp-down.t)/1000);
   if(!down.moved&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)return;
   down.moved=true;down.lx=e.clientX;down.ly=e.clientY;down.t=e.timeStamp;
@@ -367,7 +411,7 @@ function frame(ms){
   cam.position.set(now[0],now[1],now[2]);cam.up.set(0,1,0);if(look==='chart'&&cur<0)cam.up.set(0,.2,-1).normalize();cam.lookAt(now[3],now[4],now[5]);
   cam.setViewOffset(W,H,-now[6]*W,-now[7]*H,W,H);cam.updateMatrixWorld();
   gl.setClearColor(getComputedStyle(root).getPropertyValue('--bg').trim());gl.render(scene,cam);
-  const put=[];if(cur<0)[...P,0].forEach((q,i)=>{if(q)tp.copy(q.g.position);else beltAt(0,tp);const z=tp.distanceTo(cam.position);tp.project(cam);const r=(q?q.r*q.s:.3)/z/.315*H/2,b=labs[i];
+  const put=[];if(cur<0)[...P,0].forEach((q,i)=>{if(q)tp.copy(q.g.position);else beltAt(0,tp);const z=tp.distanceTo(cam.position);tp.project(cam);const r=(q?q.r*q.s*(i===5?2.2:1):.3)/z/.315*H/2,b=labs[i];
     const x=(tp.x+1)/2*W,y=(1-tp.y)/2*H+r;const w=b.offsetWidth;b.style.transform=`translate(${Math.round(Math.max(4,Math.min(W-w-4,x-w/2))*10)/10}px,${Math.round(y*10)/10}px)`;
     /* two labels never sit on top of each other: the later one steps aside */
     const cx=x-w/2,clash=put.some(o=>Math.abs(o.y-y)<26&&cx<o.x+o.w+4&&o.x<cx+w+4);b.style.opacity=clash?0:'';if(!clash)put.push({x:cx,y,w})});
