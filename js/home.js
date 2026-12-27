@@ -2,15 +2,15 @@
    Without WebGL the inline script in index.html never adds "live", and the page just scrolls. */
 if(document.documentElement.classList.contains('live')){
 const $=i=>document.getElementById(i),site=$('site'),panel=$('panel');
-const secs=[...panel.querySelectorAll('.sec')].sort((a,b)=>a.dataset.i-b.dataset.i),order=[...$('nav').children].map(a=>a.hash.slice(1));
+const secs=[...panel.querySelectorAll('.sec')].sort((a,b)=>a.dataset.i-b.dataset.i),order=[...$('nav').querySelectorAll('a')].map(a=>a.hash.slice(1));
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 let sky=null,cur=-1,back=null,keys=false,paused=false;
 const plain=()=>document.documentElement.classList.remove('live');
 
 $('labels').innerHTML=secs.map((s,i)=>`<button class="lab" data-i="${i}" tabindex="-1">${s.querySelector('h2').textContent}</button>`).join('');
-const labs=[...$('labels').children],links=[...$('nav').children],idx=id=>secs.findIndex(s=>s.id===id);
+const labs=[...$('labels').children],links=[...$('nav').querySelectorAll('a')],idx=id=>secs.findIndex(s=>s.id===id);
 /* each row holds the same skills twice, so it can loop without a gap */
-document.querySelectorAll('.row').forEach(r=>{const c=r.firstChild.cloneNode(true);c.setAttribute('aria-hidden','true');r.append(c)});
+document.querySelectorAll('.row').forEach(r=>{const c=r.firstChild.cloneNode(true);c.setAttribute('aria-hidden','true');r.append(c);r.classList.add('twin')});
 
 /* fade the last line and show an arrow only while something is still hidden below */
 function ends(){if(cur<0)return;const b=secs[cur].querySelector('.scroll');panel.classList.toggle('below',b.scrollHeight-b.clientHeight-b.scrollTop>6);
@@ -18,11 +18,14 @@ function ends(){if(cur<0)return;const b=secs[cur].querySelector('.scroll');panel
 secs.forEach(s=>s.querySelector('.scroll').addEventListener('scroll',ends,{passive:true}));
 new ResizeObserver(ends).observe(panel);
 
+/* the ship waits beside the hint, and its line is drawn on the first move */
+const ship=startShip({stops:[['','Start'],...order.map(id=>[id,secs[idx(id)].querySelector('h2').textContent])],go:k=>k?open(idx(order[k-1])):close()});
+
 function show(){
   const i=idx(location.hash.slice(1)),was=cur;
   if(i===cur)return;
   if(i>=0&&was<0)back=document.activeElement;
-  cur=i;site.classList.toggle('open',i>=0);sky?.open(i);
+  cur=i;site.classList.toggle('open',i>=0);sky?.open(i);ship.at(i<0?0:order.indexOf(secs[i].id)+1);if(i>=0)document.body.classList.add('flying');
   links.forEach(a=>a.hash.slice(1)===secs[i]?.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'));
   if(i>=0){
     secs.forEach((s,k)=>s.classList.toggle('show',k===i));
@@ -85,7 +88,7 @@ for(const box of[$('labels'),$('nav')]){
 
 show();
 const load=src=>new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src,async:false,onload:ok,onerror:no})));
-Promise.all(['vendor/three.min.js','js/voyager.js','js/scene.js'].map(load)).then(()=>{
+Promise.all(['vendor/three.min.js','js/voyager.js','js/bodies.js','js/scene.js'].map(load)).then(()=>{
   const tint=e=>e.style.getPropertyValue('--c').trim();
   sky=startSky({canvas:$('sky'),box:site,labs,colors:secs.map(tint),tints:[...document.querySelectorAll('.kit')].map(tint),onOpen:open,onLight:mark});
   sky.open(cur);sky.pause(paused);sky.ready.then(()=>site.classList.add('ready'));
