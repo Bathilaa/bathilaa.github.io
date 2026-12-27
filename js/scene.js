@@ -47,8 +47,8 @@ const P=RAD.map((r,i)=>{const g=new THREE.Group();scene.add(g);const u=pal(i),m=
   m.rotation.z=[.4,.35,.12,-.2,0][i];m.userData.i=i;return{g,m,u,a:A0[i],w:0,r,s:1,h:0,hv:0,y:0}});
 /* WASP-121 b is stretched towards its star */
 P[2].m.scale.set(1.1,1,1);
-/* moons: one for each of the four people */
-const moons=[];[[1.6,.15,'#ffe0c9'],[2,.19,'#c9b8ff'],[2.45,.14,'#9fe0d8'],[2.8,.17,'#ffb0c4']].forEach(([d,r,c],j)=>{const u=pal(3);u.a.value=C(c).multiplyScalar(.7);u.b.value=C(c);u.c.value=C('#ffffff');moons.push({m:mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),P[3].g),d,r,u,o:j*1.9})});
+/* moons: one for each of the five people */
+const moons=[];[[1.6,.15,'#ffe0c9'],[2,.19,'#c9b8ff'],[2.45,.14,'#9fe0d8'],[2.8,.17,'#ffb0c4'],[3.15,.15,'#9ad6ff']].forEach(([d,r,c],j)=>{const u=pal(3);u.a.value=C(c).multiplyScalar(.7);u.b.value=C(c);u.c.value=C('#ffffff');moons.push({m:mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),P[3].g),d,r,u,o:j*1.9})});
 const gc=document.createElement('canvas');gc.width=gc.height=256;{const x=gc.getContext('2d'),g=x.createRadialGradient(128,128,20,128,128,128);g.addColorStop(0,'rgba(255,190,120,.75)');g.addColorStop(.35,'rgba(255,150,110,.2)');g.addColorStop(1,'rgba(255,140,120,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}
 const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));glow.scale.setScalar(4.6);
 scene.add(new THREE.AmbientLight('#a79cff',.25));const key=new THREE.DirectionalLight('#ffffff',.9);key.position.set(-5,8,7);scene.add(key);
