@@ -2,112 +2,143 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Bathila Jayasiri — software engineering intern with a background in data science and astrophysics. Projects, experience and ways to get in touch.">
-<meta name="theme-color" content="#f0e9fa">
-<title>Bathila Jayasiri | Software &amp; Data</title>
-<link rel="icon" href="data:,">
-<link rel="stylesheet" href="styles.css">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bathila Jayasiri | Software and data</title>
+<meta name="description" content="Bathila Jayasiri is a software engineering intern with a background in data science and astrophysics. Explore the projects and research, one planet at a time.">
+<meta name="theme-color" content="#180d3c">
+<link rel="canonical" href="https://bathila.com/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Bathila Jayasiri | Software and data">
+<meta property="og:description" content="Bathila Jayasiri is a software engineering intern with a background in data science and astrophysics. Explore the projects and research, one planet at a time.">
+<meta property="og:url" content="https://bathila.com/">
+<meta property="og:image" content="https://bathila.com/img/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/site.css">
+<script>
+/* 3D only where it works; otherwise this stays a normal scrolling page */
+try{if(document.createElement('canvas').getContext('webgl'))document.documentElement.classList.add('live')}catch(e){}
+</script>
+<script defer src="js/github.js"></script>
+<script defer src="js/home.js" onerror="document.documentElement.classList.remove('live')"></script>
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
-
-<header class="site-header">
-  <div class="header-inner">
-    <a class="wordmark" href="#main">Bathila Jayasiri</a>
-    <nav aria-label="Main navigation">
-      <a href="#projects">Projects</a>
-      <a href="#about">About</a>
-      <a href="#contact">Contact</a>
-    </nav>
-  </div>
-</header>
-
-<main id="main">
-  <section class="hero" aria-labelledby="intro-title">
-    <p class="greeting">Hi, I’m Bathila Jayasiri</p>
-    <h1 id="intro-title">Curious about data. <span>Drawn to the unexplored.</span></h1>
-    <p class="intro-copy">I’m a software engineering intern with a background in data science and astrophysics. I’m exploring the space where data, machine learning and software meet.</p>
-    <div class="hero-actions">
-      <a class="button" href="#projects">Explore my work</a>
-      <a class="link" href="#contact">Get in touch ›</a>
-    </div>
-  </section>
-
-  <div class="container">
-    <section id="projects" class="section" aria-labelledby="projects-title">
-      <h2 id="projects-title" class="section-title">Projects</h2>
-      <div class="project-grid">
-        <article class="project feature">
-          <p class="project-context">NASA Space Apps Challenge 2026</p>
-          <h3>Is it just me? Weather hunches, fact-checked</h3>
-          <p class="project-copy">“Summers are getting longer.” “We barely get frosts any more.” With Naveen Herath, I built a site that turns hunches like these into questions and answers them with 45 years of NASA POWER data. We tested 1,142 trends across 75 places with Mann-Kendall and Sen’s slope, plus a 1,000-shuffle luck test. A chat box lets you ask in your own words, and every number it shows comes from the results files, never from the language model.</p>
-          <p class="tool-line">Python / pandas / SciPy / JavaScript / Gemini API</p>
-          <p class="project-links"><a href="https://mostly-significant.vercel.app" target="_blank" rel="noopener">Live site ›</a><a href="https://github.com/NaveenHerath/Mostly-Significant" target="_blank" rel="noopener">Code ›</a></p>
-        </article>
-        <article class="project">
-          <p class="project-context">Client project</p>
-          <h3>Multilingual E-Learning Video Translation</h3>
-          <p class="project-copy">A pipeline that translates e-learning videos end to end: slide text, spoken audio and burned-in subtitles. I built the computer vision and speech stages, integrated machine translation and neural text-to-speech, and tested it across multiple languages.</p>
-          <p class="tool-line">Python / OpenCV / EasyOCR / Whisper / FastAPI</p>
-        </article>
-        <article class="project">
-          <p class="project-context">MSc dissertation</p>
-          <h3>Detecting authorised push payment fraud</h3>
-          <p class="project-copy">I built a modelling dataset from synthetic UK banking transactions in the FCA Digital Sandbox, then compared five approaches to fraud detection. LightGBM reached 97.8% recall and 84.9% precision at a 4% alert volume. I used SHAP to examine which features influenced the model’s predictions.</p>
-          <p class="tool-line">Python / SQL / LightGBM / scikit-learn / SHAP</p>
-        </article>
-        <article class="project">
-          <p class="project-context">Machine learning project</p>
-          <h3>TfL Passenger Flow Optimisation</h3>
-          <p class="project-copy">I predicted daily passenger flow across the TfL network from 2019 to 2024. I combined station footfall with weather, bank holidays and a COVID-19 restriction score, then trained gradient boosting models and tuned XGBoost with a cross-validated grid search.</p>
-          <p class="tool-line">Python / pandas / scikit-learn / XGBoost</p>
-        </article>
-        <article class="project wide">
-          <p class="project-context">Imperial College London</p>
-          <h3>Black-box optimisation</h3>
-          <p class="project-copy">Eight unknown functions, with one query per function each week. I used Gaussian processes and Expected Improvement to decide where to sample next. Over ten rounds, I improved the starting best result on six of the eight functions.</p>
-          <p class="tool-line">Python / scikit-learn / NumPy / SciPy</p>
-        </article>
-        <article class="project wide">
-          <p class="project-context">BSc dissertation</p>
-          <h3>Modelling an exoplanet’s transit</h3>
-          <p class="project-copy">I fitted WASP-121 b transit data across 24 wavelength channels using BATMAN and MCMC, then constructed a transmission spectrum and compared the radius-ratio estimates with published results.</p>
-          <p class="tool-line">Python / BATMAN / MCMC / Matplotlib</p>
-        </article>
-      </div>
-    </section>
-
-    <div id="about" class="about">
-      <section aria-labelledby="experience-title">
-        <h2 id="experience-title" class="sub-title">Experience</h2>
-        <div class="row"><div><h3>Software Engineer Intern</h3><p class="muted">Skaleminds</p></div><span class="muted date">2026 — present</span></div>
-        <div class="row minor"><div><h3>Postgraduate Student Ambassador</h3><p class="muted">University of Birmingham</p></div><span class="muted date">2024–2025</span></div>
-        <div class="row minor"><div><h3>Social Media &amp; Events Coordinator</h3><p class="muted">Queen Mary Students’ Union</p></div><span class="muted date">2022–2024</span></div>
+<svg class="sprite" aria-hidden="true">
+<symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12l14 0" /><path d="M13 18l6 -6" /><path d="M13 6l6 6" /></symbol>
+<symbol id="i-atom" viewBox="0 0 24 24"><path d="M12 12v.01" /><path d="M19.071 4.929c-1.562 -1.562 -6 .337 -9.9 4.243c-3.905 3.905 -5.804 8.337 -4.242 9.9c1.562 1.561 6 -.338 9.9 -4.244c3.905 -3.905 5.804 -8.337 4.242 -9.9" /><path d="M4.929 4.929c-1.562 1.562 .337 6 4.243 9.9c3.905 3.905 8.337 5.804 9.9 4.242c1.561 -1.562 -.338 -6 -4.244 -9.9c-3.905 -3.905 -8.337 -5.804 -9.9 -4.242" /></symbol>
+<symbol id="i-binary-tree-2" viewBox="0 0 24 24"><path d="M14 6a2 2 0 1 0 -4 0a2 2 0 0 0 4 0z" /><path d="M7 14a2 2 0 1 0 -4 0a2 2 0 0 0 4 0z" /><path d="M21 14a2 2 0 1 0 -4 0a2 2 0 0 0 4 0z" /><path d="M14 18a2 2 0 1 0 -4 0a2 2 0 0 0 4 0z" /><path d="M12 8v8" /><path d="M6.316 12.496l4.368 -4.992" /><path d="M17.684 12.496l-4.366 -4.99" /></symbol>
+<symbol id="i-brand-github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.4 -4.3 -2.5 -6 -3m12 5v-3.5c0 -1 .1 -1.4 -.5 -2c2.8 -.3 5.5 -1.4 5.5 -6a4.6 4.6 0 0 0 -1.3 -3.2a4.2 4.2 0 0 0 -.1 -3.2s-1.1 -.3 -3.5 1.3a12.3 12.3 0 0 0 -6.2 0c-2.4 -1.6 -3.5 -1.3 -3.5 -1.3a4.2 4.2 0 0 0 -.1 3.2a4.6 4.6 0 0 0 -1.3 3.2c0 4.6 2.7 5.7 5.5 6c-.6 .6 -.6 1.2 -.5 2v3.5" /></symbol>
+<symbol id="i-brand-linkedin" viewBox="0 0 24 24"><path d="M4 4m0 2a2 2 0 0 1 2 -2h12a2 2 0 0 1 2 2v12a2 2 0 0 1 -2 2h-12a2 2 0 0 1 -2 -2z" /><path d="M8 11l0 5" /><path d="M8 8l0 .01" /><path d="M12 16l0 -5" /><path d="M16 16v-3a2 2 0 0 0 -4 0" /></symbol>
+<symbol id="i-briefcase" viewBox="0 0 24 24"><path d="M3 7m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v9a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" /><path d="M8 7v-2a2 2 0 0 1 2 -2h4a2 2 0 0 1 2 2v2" /><path d="M12 12l0 .01" /><path d="M3 13a20 20 0 0 0 18 0" /></symbol>
+<symbol id="i-bulb" viewBox="0 0 24 24"><path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7" /><path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3" /><path d="M9.7 17l4.6 0" /></symbol>
+<symbol id="i-chart-dots" viewBox="0 0 24 24"><path d="M3 3v18h18" /><path d="M9 9m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M19 7m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M14 15m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M10.16 10.62l2.34 2.88" /><path d="M15.088 13.328l2.837 -4.586" /></symbol>
+<symbol id="i-chart-dots-3" viewBox="0 0 24 24"><path d="M5 7m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M16 15m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0" /><path d="M18 6m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M6 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M9 17l5 -1.5" /><path d="M6.5 8.5l7.81 5.37" /><path d="M7 7l8 -1" /></symbol>
+<symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M6 9l6 6l6 -6" /></symbol>
+<symbol id="i-cloud-rain" viewBox="0 0 24 24"><path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7" /><path d="M11 13v2m0 3v2m4 -5v2m0 3v2" /></symbol>
+<symbol id="i-code" viewBox="0 0 24 24"><path d="M7 8l-4 4l4 4" /><path d="M17 8l4 4l-4 4" /><path d="M14 4l-4 16" /></symbol>
+<symbol id="i-language" viewBox="0 0 24 24"><path d="M4 5h7" /><path d="M9 3v2c0 4.418 -2.239 8 -5 8" /><path d="M5 9c0 2.144 2.952 3.908 6.7 4" /><path d="M12 20l4 -9l4 9" /><path d="M19.1 18h-6.2" /></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" /><path d="M3 7l9 6l9 -6" /></symbol>
+<symbol id="i-math-function" viewBox="0 0 24 24"><path d="M3 19a2 2 0 0 0 2 2c2 0 2 -4 3 -9s1 -9 3 -9a2 2 0 0 1 2 2" /><path d="M5 12h6" /><path d="M15 12l6 6" /><path d="M15 18l6 -6" /></symbol>
+<symbol id="i-microscope" viewBox="0 0 24 24"><path d="M5 21h14" /><path d="M6 18h2" /><path d="M7 18v3" /><path d="M9 11l3 3l6 -6l-3 -3z" /><path d="M10.5 12.5l-1.5 1.5" /><path d="M17 3l3 3" /><path d="M12 21a6 6 0 0 0 3.715 -10.712" /></symbol>
+<symbol id="i-planet" viewBox="0 0 24 24"><path d="M18.816 13.58c2.292 2.138 3.546 4 3.092 4.9c-.745 1.46 -5.783 -.259 -11.255 -3.838c-5.47 -3.579 -9.304 -7.664 -8.56 -9.123c.464 -.91 2.926 -.444 5.803 .805" /><path d="M12 12m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /></symbol>
+<symbol id="i-player-pause" viewBox="0 0 24 24"><path d="M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /><path d="M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /></symbol>
+<symbol id="i-player-play" viewBox="0 0 24 24"><path d="M7 4v16l13 -8z" /></symbol>
+<symbol id="i-rocket" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 7 7a6 6 0 0 0 3 -5a9 9 0 0 0 6 -8a3 3 0 0 0 -3 -3a9 9 0 0 0 -8 6a6 6 0 0 0 -5 3" /><path d="M7 14a6 6 0 0 0 -3 6a6 6 0 0 0 6 -3" /><path d="M15 9m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></symbol>
+<symbol id="i-school" viewBox="0 0 24 24"><path d="M22 9l-10 -4l-10 4l10 4l10 -4v6" /><path d="M6 10.6v5.4a6 3 0 0 0 12 0v-5.4" /></symbol>
+<symbol id="i-shield-search" viewBox="0 0 24 24"><path d="M12 21a12 12 0 0 1 -8.5 -15a12 12 0 0 0 8.5 -3a12 12 0 0 0 8.5 3c.539 1.832 .627 3.747 .283 5.588" /><path d="M18 18m-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0" /><path d="M20.2 20.2l1.8 1.8" /></symbol>
+<symbol id="i-telescope" viewBox="0 0 24 24"><path d="M6 21l6 -5l6 5" /><path d="M12 13v8" /><path d="M3.294 13.678l.166 .281c.52 .88 1.624 1.265 2.605 .91l14.242 -5.165a1.023 1.023 0 0 0 .565 -1.456l-2.62 -4.705a1.087 1.087 0 0 0 -1.447 -.42l-.056 .032l-12.694 7.618c-1.02 .613 -1.357 1.897 -.76 2.905z" /><path d="M14 5l3 5.5" /></symbol>
+<symbol id="i-train" viewBox="0 0 24 24"><path d="M21 13c0 -3.87 -3.37 -7 -10 -7h-8" /><path d="M3 15h16a2 2 0 0 0 2 -2" /><path d="M3 6v5h17.5" /><path d="M3 10l0 4" /><path d="M8 11l0 -5" /><path d="M13 11l0 -4.5" /><path d="M3 19l18 0" /></symbol>
+<symbol id="i-user-check" viewBox="0 0 24 24"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0" /><path d="M6 21v-2a4 4 0 0 1 4 -4h4" /><path d="M15 19l2 2l4 -4" /></symbol>
+<symbol id="i-world" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0" /><path d="M3.6 9h16.8" /><path d="M3.6 15h16.8" /><path d="M11.5 3a17 17 0 0 0 0 18" /><path d="M12.5 3a17 17 0 0 1 0 18" /></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6l-12 12" /><path d="M6 6l12 12" /></symbol>
+</svg>
+<a class="skip" href="#hero">Skip to content</a>
+<div class="site" id="site">
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <header class="top"><a class="name" href="./" id="home" translate="no">Bathila Jayasiri</a>
+    <nav class="glass" id="nav" aria-label="Main"><a href="#about">About</a><a href="#projects">Projects</a><a href="#research">Research</a><a href="#tools">Tool belt</a><a href="#organisations">Organisations</a><a href="#people">People</a><a href="#contact">Contact</a></nav></header>
+  <main>
+    <div class="hero" id="hero" tabindex="-1"><div>
+      <h1>Hi, I’m Bathila.</h1>
+      <p>I’m a software engineering intern with a background in data science and astrophysics.</p>
+      <div class="acts"><a class="go main" href="#projects">See my projects</a><a class="go glass" href="#contact">Get in touch</a></div>
+    </div></div>
+    <div id="labels" aria-hidden="true"></div>
+    <div class="panel glass" id="panel">
+      <button class="round" id="close" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      <section class="sec" id="about" data-i="0" style="--c:#6fc7e8" aria-labelledby="about-t" tabindex="-1">
+        <div class="ph"><h2 id="about-t">About</h2><p class="lead">I started with exoplanets, moved into data science, and now I build software, like <a href="https://mostly-significant.vercel.app" rel="noopener">a site that checks weather hunches against NASA data</a>. I also travel solo. Explore my <a href="projects/">projects</a> and <a href="research/">research</a>.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-briefcase"/></svg><div><h3>Software Engineer Intern at Skaleminds</h3><p>Since 2026. Computer vision and API integration, mostly in Python.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-school"/></svg><div><h3>Machine Learning and AI, Imperial College London</h3><p>Professional Certificate. The black-box optimisation project came from here.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-chart-dots"/></svg><div><h3>MSc Data Science, University of Birmingham</h3><p>My dissertation was on catching bank transfer scams. I was also a Student Ambassador.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-telescope"/></svg><div><h3>BSc Physics with Astrophysics, Queen Mary</h3><p>My dissertation was on WASP-121 b, a planet orbiting another star. I ran social media and events for the Students’ Union too.</p></div></li>
+        </ul></div>
       </section>
-      <section aria-labelledby="education-title">
-        <h2 id="education-title" class="sub-title">Education</h2>
-        <div class="row stacked"><h3>Machine Learning &amp; Artificial Intelligence</h3><p class="uni">Imperial College London</p><p class="muted">Professional Certificate</p></div>
-        <div class="row stacked"><h3>Data Science</h3><p class="uni">University of Birmingham</p><p class="muted">MSc</p></div>
-        <div class="row stacked"><h3>Physics with Astrophysics</h3><p class="uni">Queen Mary University of London</p><p class="muted">BSc (Hons)</p></div>
+      <section class="sec" id="projects" data-i="1" style="--c:#8fe3a8" aria-labelledby="projects-t" tabindex="-1">
+        <div class="ph"><h2 id="projects-t">Projects</h2><p class="lead">Things I’ve built, and what they do.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-cloud-rain"/></svg><div><h3><a href="projects/#weather">Is it just me? Weather hunches, fact-checked</a></h3><p>Are summers really getting longer? This site tests hunches like that against 45 years of NASA data. Built with Naveen Herath for NASA Space Apps 2026.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-language"/></svg><div><h3><a href="projects/#translation">Translating videos, start to finish</a></h3><p>Puts an e-learning video into another language: the slides, the voice and the subtitles. I built the vision and speech parts.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-train"/></svg><div><h3><a href="projects/#tube">How busy will the Tube be?</a></h3><p>Predicts daily passenger numbers across the TfL network from weather, bank holidays and Covid restrictions.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-chart-dots-3"/></svg><div><h3><a href="projects/#peak">Finding the peak without a map</a></h3><p>Eight hidden functions, one guess a week for each. After ten rounds I’d beaten the starting best on six of them.</p></div></li>
+        </ul></div>
+        <a class="full" href="projects/">All projects, in full<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
       </section>
+      <section class="sec" id="research" data-i="2" style="--c:#ff9a62" aria-labelledby="research-t" tabindex="-1">
+        <div class="ph"><h2 id="research-t">Research</h2><p class="lead">Three questions I’ve tested with data.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-user-check"/></svg><div><h3><a href="research/#oversight">Do people read what AI agents ask them to approve?</a></h3><p>In a small pilot with 13 volunteers, all 16 approvals of a planted dangerous request came too fast to have been read. An early, exploratory result, with Apart Research.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-shield-search"/></svg><div><h3><a href="research/#fraud">Can a model catch bank transfer scams?</a></h3><p>My MSc dissertation compared five approaches on synthetic UK banking data. The best one caught 97.8% of the fraud, and 84.9% of its alerts were right.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><div><h3><a href="research/#exoplanet">What is an exoplanet’s atmosphere made of?</a></h3><p>My BSc dissertation studied WASP-121 b as it crossed its star, in 24 wavelengths of light. This planet is modelled on it.</p></div></li>
+        </ul></div>
+        <a class="full" href="research/">All research, with methods and limits<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      </section>
+      <section class="sec" id="tools" data-i="6" style="--c:#c9b8ff" aria-labelledby="tools-t" tabindex="-1">
+        <div class="ph"><h2 id="tools-t">Tool belt</h2><p class="lead">The skills I reach for most.</p></div>
+        <div class="scroll">
+          <div class="kit" style="--c:#ffb989"><h3><svg class="ic" aria-hidden="true"><use href="#i-chart-dots"/></svg>Data science and stats</h3><div class="row"><ul><li>Python</li><li>pandas</li><li>SciPy</li><li>Data wrangling</li><li>Statistical modelling</li><li>Time series</li></ul></div><div class="row back"><ul><li>SQL</li><li>NumPy</li><li>Matplotlib</li><li>Exploratory analysis</li><li>Regression</li><li>Data visualisation</li></ul></div></div>
+          <div class="kit" style="--c:#ff9fb6"><h3><svg class="ic" aria-hidden="true"><use href="#i-binary-tree-2"/></svg>Machine learning and AI</h3><div class="row"><ul><li>scikit-learn</li><li>LightGBM</li><li>Feature engineering</li><li>Model evaluation</li><li>Computer vision</li></ul></div><div class="row back"><ul><li>XGBoost</li><li>SHAP</li><li>Hyperparameter tuning</li><li>Fraud detection</li><li>MLOps</li></ul></div></div>
+          <div class="kit" style="--c:#9ad6ff"><h3><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg>Building things</h3><div class="row"><ul><li>JavaScript</li><li>API integration</li><li>EasyOCR</li><li>Machine translation</li><li>Gemini API</li></ul></div><div class="row back"><ul><li>FastAPI</li><li>OpenCV</li><li>Whisper</li><li>Text to speech</li></ul></div></div>
+          <div class="kit" style="--c:#d9c6ff"><h3><svg class="ic" aria-hidden="true"><use href="#i-microscope"/></svg>Research</h3><div class="row"><ul><li>Bayesian inference</li><li>Monte Carlo simulation</li><li>Bootstrap intervals</li><li>Literature review</li></ul></div><div class="row back"><ul><li>MCMC</li><li>Parameter estimation</li><li>Pre-registration</li><li>Scientific writing</li></ul></div></div>
+          <div class="kit" style="--c:#a5e6c8"><h3><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg>Space and physics</h3><div class="row"><ul><li>Astrophysics</li><li>Transit light curves</li><li>Atmospheric modelling</li><li>Mathematical physics</li></ul></div><div class="row back"><ul><li>Exoplanet atmospheres</li><li>Transmission spectroscopy</li><li>Gaussian processes</li></ul></div></div>
+        </div>
+      </section>
+      <section class="sec" id="organisations" data-i="5" style="--c:#d9c6ff" aria-labelledby="organisations-t" tabindex="-1">
+        <div class="ph"><h2 id="organisations-t">Organisations</h2><p class="lead">The professional bodies and space groups I belong to.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-chart-dots"/></svg><div><h3><a href="https://rss.org.uk/" rel="noopener">Royal Statistical Society</a></h3><p>Graduate Statistician (GradStat)</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-atom"/></svg><div><h3><a href="https://www.iop.org/" rel="noopener">Institute of Physics</a></h3><p>Member (MInstP)</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-code"/></svg><div><h3><a href="https://www.bcs.org/" rel="noopener">BCS, The Chartered Institute for IT</a></h3><p>Professional Member (MBCS)</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-rocket"/></svg><div><h3><a href="https://www.bis-space.com/" rel="noopener">British Interplanetary Society</a></h3><p>Member. Promoting space exploration since 1933.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-world"/></svg><div><h3><a href="https://spacegeneration.org/" rel="noopener">Space Generation Advisory Council</a></h3><p>Member. A global network for students and young professionals in space.</p></div></li>
+        </ul></div>
+      </section>
+      <section class="sec" id="people" data-i="3" style="--c:#ff8fae" aria-labelledby="people-t" tabindex="-1">
+        <div class="ph"><h2 id="people-t">People</h2><p class="lead">Five moons for five people who inspire me.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-telescope"/></svg><div><h3><a href="https://www.saraseager.com/" rel="noopener">Sara Seager</a></h3><p>Astrophysicist at MIT who studies planets around other stars.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-math-function"/></svg><div><h3><a href="https://www.cam.ac.uk/people/hannah-fry" rel="noopener">Hannah Fry</a></h3><p>Mathematician and broadcaster who makes maths feel human.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-bulb"/></svg><div><h3><a href="https://www.youtube.com/@Vsauce" rel="noopener">Michael Stevens</a></h3><p>The creator of Vsauce, who makes odd questions irresistible.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-atom"/></svg><div><h3><a href="https://www.qmul.ac.uk/spcs/staff/academics/profiles/cremonesi-linda.html" rel="noopener">Linda Cremonesi</a></h3><p>Particle physicist at Queen Mary, where I did my BSc.</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><div><h3><a href="https://www.qmul.ac.uk/spcs/staff/academics/profiles/egillen.html" rel="noopener">Edward Gillen</a></h3><p>Astrophysicist at Queen Mary who studies how planets change as they grow up.</p></div></li>
+        </ul></div>
+      </section>
+      <section class="sec" id="contact" data-i="4" style="--c:#e9f4ff" aria-labelledby="contact-t" tabindex="-1">
+        <div class="ph"><h2 id="contact-t">Contact</h2><p class="lead">Voyager 1 carries a golden record, a message for whoever finds it. Here’s how to send me one.</p></div>
+        <div class="scroll"><ul class="list">
+          <li><svg class="ic" aria-hidden="true"><use href="#i-mail"/></svg><div><h3><a href="mailto:bathila25@gmail.com">Email</a></h3><p>bathila25@gmail.com</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-brand-linkedin"/></svg><div><h3><a href="https://www.linkedin.com/in/bathila-jayasiri/" rel="noopener">LinkedIn</a></h3><p>linkedin.com/in/bathila-jayasiri</p></div></li>
+          <li><svg class="ic" aria-hidden="true"><use href="#i-brand-github"/></svg><div><h3><a href="https://github.com/Bathilaa" rel="noopener">GitHub</a></h3><p>github.com/Bathilaa</p></div><div id="activity" hidden></div></li>
+        </ul></div>
+      </section>
+      <button class="round more" id="more" aria-hidden="true" tabindex="-1"><svg class="ic" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
     </div>
-
-    <section id="contact" class="contact" aria-labelledby="contact-title">
-      <h2 id="contact-title">Let’s talk.</h2>
-      <p>For opportunities or a conversation about my work.</p>
-      <a class="email" href="mailto:bathila25@gmail.com">bathila25@gmail.com</a>
-      <div class="contact-links">
-        <a href="https://www.linkedin.com/in/bathila-jayasiri/" target="_blank" rel="noopener">LinkedIn ›</a>
-        <a href="https://github.com/Bathilaa" target="_blank" rel="noopener">GitHub ›</a>
-      </div>
-    </section>
-
-    <footer class="site-footer">
-      <span>© 2026 Bathila Jayasiri</span>
-      <a href="#main">Back to top</a>
-    </footer>
+  </main>
+  <div class="tools">
+    <button class="round glass" id="pause" aria-label="Pause the planets"><svg class="ic" aria-hidden="true"><use href="#i-player-pause"/></svg><svg class="ic" aria-hidden="true"><use href="#i-player-play"/></svg></button>
+    <span class="hint" id="hint">Scroll to visit each planet</span>
   </div>
-</main>
+</div>
 </body>
 </html>
