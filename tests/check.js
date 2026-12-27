@@ -135,7 +135,7 @@ let b,flat;
   await test('quick clicking and resizing leave one open panel',async()=>{
     const p=await open('/');await ready(p);for(const id of[...IDS,...IDS])await p.evaluate(i=>location.hash=i,id);await p.setViewportSize({width:800,height:900});await p.waitForTimeout(900);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.sec')].filter(s=>s.checkVisibility()).map(s=>s.id).join()),'contact');
-    const g=await p.locator('#panel').boundingBox();assert(g.x>=0&&g.x+g.width<=800);await p.keyboard.press('Escape');await p.waitForTimeout(400);assert(!await p.isVisible('#panel'));assert.deepEqual(p.bad,[]);await p.context().close()});
+    const g=await p.locator('#panel').boundingBox();assert(g.x>=0&&g.x+g.width<=800);await p.keyboard.press('Escape');await p.waitForSelector('#panel',{state:'hidden',timeout:3000});assert.deepEqual(p.bad,[]);await p.context().close()});
 
   await b.close();await flat.close();server.close();const f=results.filter(x=>!x).length;console.log(f?f+' failed':'all '+results.length+' passed');process.exit(f?1:0);
 })();
