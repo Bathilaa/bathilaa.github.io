@@ -89,7 +89,7 @@ let hov=-1,beltHot=0,dimB=0,held=-1,down=null;
 const up=V(0,1,0),tmp=V(),tp=V();
 function target(){
   const T=Math.tan(17.5*Math.PI/180),p=V(),l=V();let ox=0,oy=0;
-  if(cur<0){const e=small?Math.min(1.35,el+.45):el,hr=Math.max(20,W*.05)+(W<1100?320:390),fit=Math.max(17/(T*asp)*(small?1:(W<1100?.95:.83)*W/(W-hr)),12/T);
+  if(cur<0){const e=small?Math.min(1.35,el+.45):el,hr=Math.max(20,W*.05)+(W<=760?276:W<1100?320:390),fit=Math.max(17/(T*asp)*(small?1:(W<1100?.95:.83)*W/(W-hr)),12/T);
     p.set(Math.sin(az)*Math.cos(e),Math.sin(e),Math.cos(az)*Math.cos(e)).multiplyScalar(fit);
     ox=small?0:hr/2/W;oy=small?.17:.03;
   }else if(cur===7){const d=8.6/(T*asp)*(small?1:1.9);p.set(Math.sin(az)*.62,.78,Math.cos(az)*.62).multiplyScalar(d);ox=small?0:-.24;oy=small?-.24:0;
@@ -101,7 +101,7 @@ function target(){
 }
 function step(dt){const w=5.2;for(let n=Math.ceil(dt/.008),h=dt/n;n>0;n--)for(let i=0;i<8;i++){vel[i]+=((to[i]-now[i])*w*w-2*w*vel[i])*h;now[i]+=vel[i]*h}}
 const snap=()=>{target();now.set(to);vel.fill(0)};
-function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;asp=W/H;small=W<=760;gl.setSize(W,H,false);cam.aspect=asp;place(0);snap()}
+function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;asp=W/H;small=W<=760&&H>=500;gl.setSize(W,H,false);cam.aspect=asp;place(0);snap()}
 function place(dt){
   const still=paused||calm.matches;flow+=((still||cur>=0?0:1)-flow)*Math.min(1,dt*4);
   belt.rotation.y-=dt*.02*flow;orbits.visible=cur!==7;
@@ -136,7 +136,9 @@ const hit=e=>{aim(e);let best=-1,bd=1e9;P.forEach((q,i)=>{const d=ray.ray.distan
 const onBelt=e=>{aim(e);return cur<0&&ray.ray.intersectPlane(plane,tmp)&&Math.abs(Math.hypot(tmp.x,tmp.z)-BELT)<.85};
 const angAt=e=>{aim(e);return ray.ray.intersectPlane(plane,tmp)?Math.atan2(tmp.z,tmp.x):0};
 cv.addEventListener('pointerdown',e=>{if(down||e.button)return;cv.setPointerCapture(e.pointerId);const i=hit(e);down={id:e.pointerId,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,t:e.timeStamp,i,moved:false,v:0};vaz=0;
-  if(cur<0&&i>=0){held=i;P[i].w=0;down.off=P[i].a-angAt(e)}cv.classList.add('grab')});
+  if(cur<0&&i>=0){held=i;P[i].w=0;down.off=P[i].a-angAt(e)}
+  /* fingers can't hover, so a planet lights up as soon as it's pressed */
+  if(cur<0&&e.pointerType==='touch')light(i>=0?i:onBelt(e)?7:-1);cv.classList.add('grab')});
 cv.addEventListener('pointermove',e=>{
   if(!down){const h=hit(e),b=h<0&&onBelt(e);cv.classList.toggle('hot',cur<0&&(h>=0||b));if(e.pointerType!=='touch')light(cur<0?(b?7:h):-1);return}
   if(e.pointerId!==down.id)return;
@@ -144,9 +146,9 @@ cv.addEventListener('pointermove',e=>{
   if(!down.moved&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<7)return;
   down.moved=true;down.lx=e.clientX;down.ly=e.clientY;down.t=e.timeStamp;
   if(held>=0){const n=angAt(e)+down.off,q=P[held],da=Math.atan2(Math.sin(n-q.a),Math.cos(n-q.a));q.a+=da;down.v=down.v*.6+da/dt*.4}
-  else if(cur<0){az-=dx*.0055;el=Math.max(.1,Math.min(1.35,el+dy*.004));down.v=-dx*.0055/dt;snap()}
+  else if(cur<0){az-=dx*.0055;el=Math.max(-.05,Math.min(1.5,el+dy*.004*(el<.1&&dy<0||el>1.35&&dy>0?.3:1)));down.v=-dx*.0055/dt;snap()}
 });
-const lift=e=>{if(!down||e.pointerId!==down.id)return;const d=down,was=held,fresh=e.timeStamp-d.t<90&&!calm.matches;down=null;held=-1;cv.classList.remove('grab');
+const lift=e=>{if(!down||e.pointerId!==down.id)return;const d=down,was=held,fresh=e.timeStamp-d.t<90&&!calm.matches;down=null;held=-1;cv.classList.remove('grab');if(e.pointerType==='touch')light(-1);
   if(!d.moved){if(e.type==='pointerup')onOpen(d.i>=0?d.i:onBelt(e)?7:-1)}
   else if(!fresh)return;
   else if(was>=0)P[was].w=Math.max(-7,Math.min(7,d.v));
@@ -160,6 +162,7 @@ function frame(ms){
   /* on a device that can't keep up, draw fewer pixels rather than stutter */
   if(gap<250&&++seen){slow+=gap;if(seen===50){const r=gl.getPixelRatio();if(slow/seen>26&&r>.8){gl.setPixelRatio(Math.max(.75,r*.75));gl.setSize(W,H,false)}slow=seen=0}}
   if(vaz&&!down){az+=vaz*dt;vaz*=Math.exp(-dt*2.2);if(Math.abs(vaz)<.002)vaz=0}
+  if(!down)el+=(Math.max(.1,Math.min(1.35,el))-el)*(1-Math.exp(-dt*10));
   place(dt);target();if(calm.matches){now.set(to);vel.fill(0)}else step(dt);
   cam.position.set(now[0],now[1],now[2]);cam.lookAt(now[3],now[4],now[5]);
   cam.setViewOffset(W,H,-now[6]*W,-now[7]*H,W,H);cam.updateMatrixWorld();gl.render(scene,cam);

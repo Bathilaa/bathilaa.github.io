@@ -27,7 +27,7 @@ const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes
   await test('old links open their section, Back closes it',async()=>{
     const p=await open('/#contact');await ready(p);assert(await p.isVisible('#contact'));assert(!await p.isVisible('#about'));
     await p.goto(base+'/');await ready(p);await p.click('nav a[href="#projects"]');await p.waitForTimeout(500);assert(await p.isVisible('#projects'));
-    await p.goBack();await p.waitForTimeout(500);assert(!await p.isVisible('#projects'));await p.context().close()});
+    await p.goBack();await p.waitForSelector('#projects',{state:'hidden',timeout:5000});await p.context().close()});
 
   await test('keyboard: open, Escape, focus comes back, closed panels are skipped',async()=>{
     const p=await open('/');await ready(p);await p.focus('nav a[href="#about"]');await p.keyboard.press('Enter');await p.waitForTimeout(500);
@@ -64,6 +64,11 @@ const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes
   await test('text at double size still fits and closes',async()=>{
     const p=await open('/',{viewport:{width:1280,height:760}});await ready(p);await p.addStyleTag({content:'html{font-size:200%}'});
     for(const id of IDS){await p.evaluate(i=>location.hash=i,id);await p.waitForTimeout(450);const r=await p.evaluate(()=>{const c=document.querySelector('#close').getBoundingClientRect(),s=document.querySelector('.show .scroll');return[document.elementFromPoint(c.x+22,c.y+22)?.closest('#close')!=null,s.clientHeight>80,innerWidth-document.querySelector('nav').getBoundingClientRect().right>=0]});assert.deepEqual(r,[true,true,true],id+r)}await p.context().close()});
+
+  await test('small phone held sideways: names stay off the text',async()=>{
+    const p=await open('/',{viewport:{width:667,height:375}});await ready(p);await p.waitForTimeout(900);
+    const hit=await p.evaluate(()=>{const bs=[...document.querySelectorAll('.hero h1,.hero p,.hero .go')].map(e=>e.getBoundingClientRect());return[...document.querySelectorAll('.lab')].filter(l=>{const g=l.getBoundingClientRect();return bs.some(b=>g.left<b.right&&g.right>b.left&&g.top<b.bottom&&g.bottom>b.top)}).map(l=>l.textContent)});
+    assert.deepEqual(hit,[]);const h=await p.locator('h1').boundingBox(),n=await p.locator('nav').boundingBox();assert(h.y>=n.y+n.height);await p.context().close()});
 
   await test('quick clicking and resizing leave one open panel',async()=>{
     const p=await open('/');await ready(p);for(const id of[...IDS,...IDS])await p.evaluate(i=>location.hash=i,id);await p.setViewportSize({width:390,height:800});await p.waitForTimeout(900);
