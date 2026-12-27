@@ -5,10 +5,11 @@ const root=path.join(__dirname,'..'),types={html:'text/html',css:'text/css',js:'
 const file=u=>{let f=path.join(root,decodeURIComponent(u.split(/[?#]/)[0]));if(fs.existsSync(f)&&fs.statSync(f).isDirectory())f=path.join(f,'index.html');return f};
 const server=http.createServer((q,s)=>{const f=file(q.url),ok=fs.existsSync(f);s.writeHead(ok?200:404,{'content-type':types[path.extname(ok?f:'.html').slice(1)]||'text/plain'});s.end(fs.readFileSync(ok?f:path.join(root,'404.html')))});
 const PAGES=['/','/projects/','/research/','/404.html'],IDS=['about','projects','research','tools','organisations','people','contact'];
-const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes(only))return;try{await f();results.push(1);console.log('ok   '+n)}catch(e){results.push(0);console.log('FAIL '+n+'\n     '+String(e.message).split('\n').slice(0,6).join('\n     '))}};
+const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes(only))return;try{await f();results.push(1);console.log('ok   '+n)}catch(e){results.push(0);console.log('FAIL '+n+'\n     '+String(e.message).split('\n').slice(0,6).join('\n     '))}for(const x of[b,flat])for(const c of x.contexts())await c.close()};
+let b,flat;
 (async()=>{
   await new Promise(r=>server.listen(0,r));const base='http://localhost:'+server.address().port;
-  const b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']}),flat=await chromium.launch({args:['--disable-gpu','--disable-3d-apis']});
+  b=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});flat=await chromium.launch({args:['--disable-gpu','--disable-3d-apis']});
   const open=async(url,o={},br=b)=>{const c=await br.newContext({viewport:{width:1280,height:760},...o}),p=await c.newPage();p.bad=[];
     p.on('pageerror',e=>p.bad.push(e.message));p.on('console',m=>m.type()==='error'&&p.bad.push(m.text()));p.on('request',q=>{if(!q.url().startsWith(base)&&!q.url().startsWith('data:'))p.bad.push('off-site '+q.url())});
     await p.goto(base+url);if(url[1]!=='p')await p.waitForTimeout(300);return p};
@@ -33,9 +34,9 @@ const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes
     const p=await open('/');await ready(p);await p.focus('nav a[href="#about"]');await p.keyboard.press('Enter');await p.waitForTimeout(500);
     assert.equal(await p.evaluate(()=>document.activeElement.id),'about');await p.keyboard.press('ArrowRight');await p.waitForTimeout(400);assert(await p.isVisible('#projects'));
     await p.keyboard.press('Escape');await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>document.activeElement.hash),'#about');
-    for(let i=0;i<14;i++){await p.keyboard.press('Tab');assert(!await p.evaluate(()=>!!document.activeElement.closest('.panel')),'tabbed into a closed panel')}await p.context().close()});
+    for(let i=0;i<14;i++){await p.keyboard.press('Tab');assert(!await p.evaluate(()=>!!document.activeElement.closest('.panel,.rail')),'tabbed into a closed panel')}await p.context().close()});
 
-  for(const[w,h]of[[1280,760],[900,700],[390,844],[700,460],[320,568]])await test(`panels at ${w}x${h} stay on screen and close`,async()=>{
+  for(const[w,h]of[[1280,760],[900,700],[1024,1366]])await test(`panels at ${w}x${h} stay on screen and close`,async()=>{
     const p=await open('/',{viewport:{width:w,height:h}});await ready(p);const hid=[];
     for(const id of IDS){await p.evaluate(i=>location.hash=i,id);await p.waitForTimeout(700);
       const r=await p.evaluate(()=>{const g=document.querySelector('#panel').getBoundingClientRect(),n=document.querySelector('nav').getBoundingClientRect(),c=document.querySelector('#close').getBoundingClientRect(),s=document.querySelector('.show .scroll');
@@ -45,7 +46,7 @@ const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes
     await p.context().close()});
 
   await test('hovering a planet lights its name and menu item, and the other way round',async()=>{
-    const p=await open('/');await ready(p);await p.waitForTimeout(800);
+    const p=await open('/',{reducedMotion:'reduce'});await ready(p);await p.waitForTimeout(800);
     await p.hover('nav a[href="#people"]');assert.equal(await p.textContent('.lab.on'),'People');
     const q=await p.locator('.lab',{hasText:'Projects'}).boundingBox();await p.mouse.move(q.x+q.width/2,q.y-14,{steps:4});await p.waitForTimeout(300);
     assert.equal(await p.textContent('nav a.on'),'Projects');await p.mouse.down();await p.mouse.up();await p.waitForTimeout(600);assert(await p.isVisible('#projects'));await p.context().close()});
@@ -61,12 +62,48 @@ const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes
     for(const id of[...IDS.slice(0,5).reverse(),'']){await p.mouse.wheel(0,-100);await gap();assert.equal(await at(),id)}
     assert.deepEqual(p.bad,[]);await p.context().close()});
 
-  await test('scrolling on a phone reads the panel first, then moves on',async()=>{
-    const p=await open('/',{viewport:{width:390,height:844},hasTouch:true,isMobile:true});await ready(p);const c=await p.context().newCDPSession(p),at=()=>p.evaluate(()=>location.hash.slice(1));
-    const swipe=async(x,y,dy)=>{const s=(type,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});await s('touchStart',y);for(let i=1;i<9;i++){await s('touchMove',y+dy*i/8);await p.waitForTimeout(16)}await s('touchEnd');await p.waitForTimeout(900)};
-    await swipe(200,330,-160);assert.equal(await at(),'about');await swipe(200,260,-120);assert.equal(await at(),'projects');
-    await swipe(200,700,-120);assert.equal(await at(),'projects');for(let i=0;i<8&&await at()==='projects';i++)await swipe(200,700,-200);assert.equal(await at(),'research');
-    await swipe(200,200,120);await swipe(200,200,120);await swipe(200,200,120);assert.equal(await at(),'');assert.deepEqual(p.bad,[]);await p.context().close()});
+  await test('the ship follows along the bottom, its dots open sections, and it keeps clear of the panel',async()=>{
+    const p=await open('/');await ready(p);const x=()=>p.evaluate(()=>document.querySelector('.ship').getBoundingClientRect().x);const from=await x();
+    await p.click('nav a[href="#tools"]');await p.waitForTimeout(1300);const mid=await x();assert(mid>from+300);
+    const r=await p.evaluate(()=>[document.querySelector('#panel').getBoundingClientRect().bottom,document.querySelector('.ship svg').getBoundingClientRect().top]);assert(r[0]<=r[1],r+'');
+    await p.click('.rail a[href="#contact"]');await p.waitForTimeout(1300);assert(await p.isVisible('#contact'));assert(await x()>mid);
+    await p.click('.rail a:first-of-type');await p.waitForTimeout(1300);assert(!await p.isVisible('#panel'));assert(Math.abs(await x()-from)<2);await p.context().close()});
+
+  for(const[w,h]of[[320,568],[375,553],[393,660],[430,840],[844,390]])await test(`phone ${w}x${h}: scrolls normally, nothing sticks out or sits under the ship's line`,async()=>{
+    const p=await open('/',{viewport:{width:w,height:h},hasTouch:true,isMobile:true});await ready(p);await p.waitForSelector('.pic img');assert(await wide(p)<=0,'scrolls sideways');
+    const r=await p.evaluate(()=>{const line=document.querySelector('.rail').getBoundingClientRect().left,out=[];document.querySelectorAll('.hero h1,.hero p,.hero .go,.sec h2,.lead,.list:not(.pics) li>div,.kit h3,.full').forEach(e=>{const b=e.getBoundingClientRect();if(b.right>line+1||b.left<0)out.push(e.textContent.slice(0,20))});
+      const hero=document.querySelector('.hero .go').getBoundingClientRect().bottom;if(innerHeight>=553&&hero>innerHeight-100*(innerHeight>800))out.push('buttons too low '+hero);return{out,pics:document.querySelectorAll('.pic img,.pic>svg:not(.ic)').length,heads:[...document.querySelectorAll('.sec')].map(s=>s.id)}});
+    assert.deepEqual(r.out,[]);assert.equal(r.pics,7);assert.deepEqual(r.heads,IDS);
+    await p.evaluate(()=>scrollTo({top:1e6,behavior:'instant'}));await p.waitForTimeout(300);const end=await p.evaluate(()=>{const s=document.querySelector('.ship').getBoundingClientRect(),r=document.querySelector('.rail').getBoundingClientRect();return Math.abs(s.top+22-r.bottom)});assert(end<2,'ship should land at the end '+end);
+    assert.deepEqual(p.bad,[]);await p.context().close()});
+
+  await test('phone: menu, dots, dragging the ship and swiping the cards',async()=>{
+    const p=await open('/',{viewport:{width:393,height:660},hasTouch:true,isMobile:true});await ready(p);const c=await p.context().newCDPSession(p),y=()=>p.evaluate(()=>scrollY),top=id=>p.evaluate(i=>Math.round(document.getElementById(i).getBoundingClientRect().top),id);
+    const swipe=async(x,y,dx,dy)=>{const s=(type,x,y)=>c.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x,y}]});await s('touchStart',x,y);for(let i=1;i<13;i++){await s('touchMove',x+dx*i/12,y+dy*i/12);await p.waitForTimeout(16)}await s('touchEnd');await p.waitForTimeout(1200)};
+    await p.tap('header>.burger');await p.waitForTimeout(400);assert(await p.isVisible('nav a[href="#people"]'));await p.tap('nav a[href="#people"]');await p.waitForTimeout(1800);assert(!await p.isVisible('nav'));assert(Math.abs(await top('people'))<3,'menu goes to People '+await top('people'));
+    assert.equal(await p.getAttribute('nav a[href="#people"]','aria-current'),'true');
+    await p.tap('.rail a[href="#projects"]');await p.waitForTimeout(1800);assert(Math.abs(await top('projects'))<3);
+    const s=await p.locator('.ship').boundingBox(),was=await y();await swipe(s.x+22,s.y+22,0,150);assert(await y()>was+400,'dragging the ship scrolls the page');
+    await p.evaluate(()=>document.querySelector('#projects .pics').scrollIntoView({block:'center',behavior:'instant'}));await p.waitForTimeout(400);
+    const at=await y(),g=await p.locator('#projects .pics').boundingBox();await swipe(260,g.y+200,-200,0);
+    assert(await p.evaluate(()=>document.querySelector('#projects .pics').scrollLeft)>150,'cards swipe');assert(Math.abs(await y()-at)<3,'and the page stays put');
+    await swipe(200,g.y+200,0,-200);assert(await y()>at+80,'swiping up on a card still scrolls the page');
+    await p.tap('header>.burger');await p.waitForTimeout(300);await p.tap('#pause');assert.equal(await p.evaluate(()=>getComputedStyle(document.querySelector('.row ul')).animationPlayState),'paused');
+    assert.deepEqual(p.bad,[]);await p.context().close()});
+
+  await test('sharpness: a steady 30 frames a second keeps every pixel, and slow devices never go blurry',async()=>{
+    const p=await open('/');await ready(p);
+    const r=await p.evaluate(()=>{const run=(full,least,ms)=>{let r=full;const s=sharpness(full,least,x=>r=x);for(let i=0;i<600;i++)s(ms(r));return r};
+      return[run(3,2,()=>16.7),run(3,2,()=>33.4),run(3,2,()=>60),run(3,2,r=>r*r*20),run(2,1.5,()=>33.4),run(2,1.5,r=>r*r*40),run(1,1.5,()=>90)]});
+    assert.deepEqual(r,[3,3,3,2,2,1.5,1]);await p.context().close();
+    /* the whole page, held at 30 frames a second */
+    for(const[o,least]of[[{viewport:{width:440,height:841},deviceScaleFactor:3,hasTouch:true,isMobile:true},2],[{deviceScaleFactor:2},1.5]]){
+      const c=await b.newContext({viewport:{width:1280,height:760},...o}),q=await c.newPage();await q.addInitScript(()=>{const raf=requestAnimationFrame.bind(window);let last=0;window.requestAnimationFrame=f=>raf(function go(t){if(t-last<32&&t!==last)raf(go);else{last=t;f(t)}})});
+      await q.goto(base+'/');await ready(q);await q.waitForTimeout(20000);const k=await q.evaluate(()=>{const c=document.querySelector('#sky');return c.width/c.clientWidth});console.log('     drawn at '+k.toFixed(2)+'x');assert(k>=least-.01,'too few pixels '+k);await c.close()}});
+
+  await test('phone: a shared link opens at its section, and reduced motion keeps still',async()=>{
+    const p=await open('/#contact',{viewport:{width:393,height:660},hasTouch:true,isMobile:true,reducedMotion:'reduce'});await ready(p);await p.waitForSelector('.pic img');await p.waitForTimeout(300);
+    const t=await p.evaluate(()=>[Math.round(document.getElementById('contact').getBoundingClientRect().top),getComputedStyle(document.querySelector('.row ul')).animationName]);assert(Math.abs(t[0])<3,'top '+t[0]);assert.equal(t[1],'none');await p.context().close()});
 
   await test('GitHub activity: a square per day up to today, and nothing at all if the file is missing',async()=>{
     const p=await open('/#contact');await p.waitForSelector('#activity svg');const r=await p.evaluate(async()=>{const d=await(await fetch('data/github.json')).json(),n=[...document.querySelectorAll('#activity rect')],from=new Date(Date.now()-864e5*364).toISOString().slice(0,10);
@@ -89,15 +126,16 @@ const results=[];const only=process.argv[2]||'',test=async(n,f)=>{if(!n.includes
     const p=await open('/',{viewport:{width:1280,height:760}});await ready(p);await p.addStyleTag({content:'html{font-size:200%}'});
     for(const id of IDS){await p.evaluate(i=>location.hash=i,id);await p.waitForTimeout(450);const r=await p.evaluate(()=>{const c=document.querySelector('#close').getBoundingClientRect(),s=document.querySelector('.show .scroll');return[document.elementFromPoint(c.x+22,c.y+22)?.closest('#close')!=null,s.clientHeight>80,innerWidth-document.querySelector('nav').getBoundingClientRect().right>=0]});assert.deepEqual(r,[true,true,true],id+r)}await p.context().close()});
 
-  await test('small phone held sideways: names stay off the text',async()=>{
-    const p=await open('/',{viewport:{width:667,height:375}});await ready(p);await p.waitForTimeout(900);
-    const hit=await p.evaluate(()=>{const bs=[...document.querySelectorAll('.hero h1,.hero p,.hero .go')].map(e=>e.getBoundingClientRect());return[...document.querySelectorAll('.lab')].filter(l=>{const g=l.getBoundingClientRect();return bs.some(b=>g.left<b.right&&g.right>b.left&&g.top<b.bottom&&g.bottom>b.top)}).map(l=>l.textContent)});
-    assert.deepEqual(hit,[]);const h=await p.locator('h1').boundingBox(),n=await p.locator('nav').boundingBox();assert(h.y>=n.y+n.height);await p.context().close()});
-
+  await test('the opening: names appear by themselves, a press ends it early, and nobody waits for it with reduced motion',async()=>{
+    const names=p=>p.evaluate(()=>[...document.querySelectorAll('.lab')].filter(l=>l.style.opacity!=='0').length);
+    let p=await open('/');await ready(p);assert(await names(p)<4,'planets should still be forming');await p.waitForFunction(()=>[...document.querySelectorAll('.lab')].filter(l=>l.style.opacity!=='0').length>=6,null,{timeout:25000});await p.close();
+    p=await open('/');await ready(p);await p.mouse.move(100,500);await p.mouse.down();await p.mouse.up();await p.waitForTimeout(400);assert(await names(p)>=5,'a press should finish it');await p.close();
+    p=await open('/',{reducedMotion:'reduce'});assert(!await p.isVisible('#birth'));await ready(p);await p.waitForTimeout(300);assert(await names(p)>=5);await p.close();
+  });
   await test('quick clicking and resizing leave one open panel',async()=>{
-    const p=await open('/');await ready(p);for(const id of[...IDS,...IDS])await p.evaluate(i=>location.hash=i,id);await p.setViewportSize({width:390,height:800});await p.waitForTimeout(900);
+    const p=await open('/');await ready(p);for(const id of[...IDS,...IDS])await p.evaluate(i=>location.hash=i,id);await p.setViewportSize({width:800,height:900});await p.waitForTimeout(900);
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.sec')].filter(s=>s.checkVisibility()).map(s=>s.id).join()),'contact');
-    const g=await p.locator('#panel').boundingBox();assert(g.x>=0&&g.x+g.width<=390);await p.keyboard.press('Escape');await p.waitForTimeout(400);assert(!await p.isVisible('#panel'));assert.deepEqual(p.bad,[]);await p.context().close()});
+    const g=await p.locator('#panel').boundingBox();assert(g.x>=0&&g.x+g.width<=800);await p.keyboard.press('Escape');await p.waitForSelector('#panel',{state:'hidden',timeout:3000});assert.deepEqual(p.bad,[]);await p.context().close()});
 
   await b.close();await flat.close();server.close();const f=results.filter(x=>!x).length;console.log(f?f+' failed':'all '+results.length+' passed');process.exit(f?1:0);
 })();

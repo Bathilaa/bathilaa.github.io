@@ -16,11 +16,18 @@
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/site.css">
 <script>
-/* 3D only where it works; otherwise this stays a normal scrolling page */
-try{if(document.createElement('canvas').getContext('webgl'))document.documentElement.classList.add('live')}catch(e){}
+/* 3D only where it works; otherwise this stays a normal scrolling page. Small screens get the phone version */
+try{if(document.createElement('canvas').getContext('webgl')){
+  const small=matchMedia('(max-width:760px),(max-height:499px) and (pointer:coarse)');small.onchange=()=>location.reload();
+  document.documentElement.classList.add(small.matches?'phone':'live');
+  /* fetch the 3D files alongside the page, not after it */
+  for(const href of['vendor/three.min.js','js/voyager.js','js/bodies.js','js/scene.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'script',href}));
+}}catch(e){}
 </script>
+<script defer src="js/ship.js"></script>
 <script defer src="js/github.js"></script>
 <script defer src="js/home.js" onerror="document.documentElement.classList.remove('live')"></script>
+<script defer src="js/phone.js" onerror="document.documentElement.classList.remove('phone')"></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -39,6 +46,7 @@ try{if(document.createElement('canvas').getContext('webgl'))document.documentEle
 <symbol id="i-language" viewBox="0 0 24 24"><path d="M4 5h7" /><path d="M9 3v2c0 4.418 -2.239 8 -5 8" /><path d="M5 9c0 2.144 2.952 3.908 6.7 4" /><path d="M12 20l4 -9l4 9" /><path d="M19.1 18h-6.2" /></symbol>
 <symbol id="i-mail" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v10a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-10z" /><path d="M3 7l9 6l9 -6" /></symbol>
 <symbol id="i-math-function" viewBox="0 0 24 24"><path d="M3 19a2 2 0 0 0 2 2c2 0 2 -4 3 -9s1 -9 3 -9a2 2 0 0 1 2 2" /><path d="M5 12h6" /><path d="M15 12l6 6" /><path d="M15 18l6 -6" /></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 8l16 0" /><path d="M4 16l16 0" /></symbol>
 <symbol id="i-microscope" viewBox="0 0 24 24"><path d="M5 21h14" /><path d="M6 18h2" /><path d="M7 18v3" /><path d="M9 11l3 3l6 -6l-3 -3z" /><path d="M10.5 12.5l-1.5 1.5" /><path d="M17 3l3 3" /><path d="M12 21a6 6 0 0 0 3.715 -10.712" /></symbol>
 <symbol id="i-planet" viewBox="0 0 24 24"><path d="M18.816 13.58c2.292 2.138 3.546 4 3.092 4.9c-.745 1.46 -5.783 -.259 -11.255 -3.838c-5.47 -3.579 -9.304 -7.664 -8.56 -9.123c.464 -.91 2.926 -.444 5.803 .805" /><path d="M12 12m-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0" /></symbol>
 <symbol id="i-player-pause" viewBox="0 0 24 24"><path d="M6 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /><path d="M14 5m0 1a1 1 0 0 1 1 -1h2a1 1 0 0 1 1 1v12a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1z" /></symbol>
@@ -54,21 +62,22 @@ try{if(document.createElement('canvas').getContext('webgl'))document.documentEle
 </svg>
 <a class="skip" href="#hero">Skip to content</a>
 <div class="site" id="site">
-  <canvas id="sky" aria-hidden="true"></canvas>
   <header class="top"><a class="name" href="./" id="home" translate="no">Bathila Jayasiri</a>
-    <nav class="glass" id="nav" aria-label="Main"><a href="#about">About</a><a href="#projects">Projects</a><a href="#research">Research</a><a href="#tools">Tool belt</a><a href="#organisations">Organisations</a><a href="#people">People</a><a href="#contact">Contact</a></nav></header>
+    <button class="round glass burger" popovertarget="nav" aria-label="Open menu"><svg class="ic" aria-hidden="true"><use href="#i-menu"/></svg></button>
+    <nav class="glass" id="nav" popover aria-label="Main"><button class="round burger" popovertarget="nav" popovertargetaction="hide" aria-label="Close menu"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button><a href="#about" style="--c:#6fc7e8">About</a><a href="#projects" style="--c:#8fe3a8">Projects</a><a href="#research" style="--c:#ff9a62">Research</a><a href="#tools" style="--c:#c9b8ff">Tool belt</a><a href="#organisations" style="--c:#d9c6ff">Organisations</a><a href="#people" style="--c:#ff8fae">People</a><a href="#contact" style="--c:#e9f4ff">Contact</a></nav>
+    <script>{const n=document.getElementById("nav");n.onclick=e=>{if(e.target.closest("a"))n.hidePopover?.()}}</script></header>
   <main>
+    <div id="first"><div id="system"><canvas id="sky" aria-hidden="true"></canvas><div id="birth" aria-hidden="true"><i></i><i></i><b></b></div><div id="labels" aria-hidden="true"></div></div>
     <div class="hero" id="hero" tabindex="-1"><div>
       <h1>Hi, I’m Bathila.</h1>
       <p>I’m a software engineering intern with a background in data science and astrophysics.</p>
       <div class="acts"><a class="go main" href="#projects">See my projects</a><a class="go glass" href="#contact">Get in touch</a></div>
-    </div></div>
-    <div id="labels" aria-hidden="true"></div>
+    </div></div></div>
     <div class="panel glass" id="panel">
       <button class="round" id="close" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
       <section class="sec" id="about" data-i="0" style="--c:#6fc7e8" aria-labelledby="about-t" tabindex="-1">
-        <div class="ph"><h2 id="about-t">About</h2><p class="lead">I started with exoplanets, moved into data science, and now I build software, like <a href="https://mostly-significant.vercel.app" rel="noopener">a site that checks weather hunches against NASA data</a>. I also travel solo. Explore my <a href="projects/">projects</a> and <a href="research/">research</a>.</p></div>
-        <div class="scroll"><ul class="list">
+        <div class="ph"><h2 id="about-t">About</h2></div>
+        <div class="scroll"><p class="lead">I started out in astrophysics, studying planets around other stars, and that’s where I fell for the art of data science. Now I’m exploring where physics meets machine learning and AI, and how each can push the other further. Currently, I’m a software engineering intern working on computer vision. Away from my desk, I’m usually out running or planning my next hiking trip.</p><ul class="list">
           <li><svg class="ic" aria-hidden="true"><use href="#i-briefcase"/></svg><div><h3>Software Engineer Intern at Skaleminds</h3><p>Since 2026. Computer vision and API integration, mostly in Python.</p></div></li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-school"/></svg><div><h3>Machine Learning and AI, Imperial College London</h3><p>Professional Certificate. The black-box optimisation project came from here.</p></div></li>
           <li><svg class="ic" aria-hidden="true"><use href="#i-chart-dots"/></svg><div><h3>MSc Data Science, University of Birmingham</h3><p>My dissertation was on catching bank transfer scams. I was also a Student Ambassador.</p></div></li>
