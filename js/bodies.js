@@ -49,8 +49,8 @@ P[2].m.scale.set(1.1,1,1);
 const ring=mesh(new THREE.RingGeometry(1.35,2.35,160,1),new THREE.ShaderMaterial({transparent:true,side:2,depthWrite:false,uniforms:{dim:P[5].u.dim,on:{value:1}},vertexShader:'varying vec2 q;void main(){q=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:NOISE+'uniform float dim,on;varying vec2 q;void main(){float r=(length(q)-1.35),e=smoothstep(0.,.03,r)*smoothstep(1.,.96,r);float k=.35+.65*ns(vec3(r*26.,1.,2.));float gap=smoothstep(.0,.02,abs(r-.62)-.045);gl_FragColor=vec4(mix(vec3(.72,.62,.98),vec3(1.,.88,.8),ns(vec3(r*9.,4.,1.))),e*k*gap*.88*(1.-dim*.6)*smoothstep(0.,.25,on*1.25-r));}'}),P[5].g);
 ring.rotation.set(-1.22,.32,0);
-/* moons: one for each of the five people */
-const moons=[];[[1.6,.15,'#ffe0c9'],[2,.19,'#c9b8ff'],[2.45,.14,'#9fe0d8'],[2.8,.17,'#ffb0c4'],[3.15,.15,'#9ad6ff']].forEach(([d,r,c],j)=>{const u=pal(3);u.a.value=C(c).multiplyScalar(.7);u.b.value=C(c);u.c.value=C('#ffffff');moons.push({m:mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),P[3].g),d,r,u,o:j*1.9})});
+/* moons: one for each of the six people */
+const moons=[];[[1.6,.15,'#ffe0c9'],[2,.19,'#c9b8ff'],[2.45,.14,'#9fe0d8'],[2.8,.17,'#ffb0c4'],[3.15,.15,'#9ad6ff'],[3.5,.16,'#ffe08a']].forEach(([d,r,c],j)=>{const u=pal(3);u.a.value=C(c).multiplyScalar(.7);u.b.value=C(c);u.c.value=C('#ffffff');moons.push({m:mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),P[3].g),d,r,u,o:j*1.9})});
 const gc=document.createElement('canvas');gc.width=gc.height=256;{const x=gc.getContext('2d'),g=x.createRadialGradient(128,128,20,128,128,128);g.addColorStop(0,'rgba(255,190,120,.75)');g.addColorStop(.35,'rgba(255,150,110,.2)');g.addColorStop(1,'rgba(255,140,120,0)');x.fillStyle=g;x.fillRect(0,0,256,256)}
 const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(gc),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));glow.scale.setScalar(4.6);
 scene.add(new THREE.AmbientLight('#a79cff',.25));const key=new THREE.DirectionalLight('#ffffff',.9);key.position.set(-5,8,7);scene.add(key);

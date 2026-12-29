@@ -51,7 +51,7 @@ Promise.all(['vendor/three.min.js','js/voyager.js','js/bodies.js','js/scene.js']
 /* one renderer draws every big planet that is on screen into its own canvas. A sideways drag spins it, up and down still scrolls */
 function bigPlanets(canvases,tints){
   const gl=new THREE.WebGLRenderer({antialias:true,alpha:true}),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,.1,100);gl.setClearColor(0,0);gl.setPixelRatio(1);
-  const{P,moons,glow,sun,sm,rocks}=bodies(scene),belt=new THREE.Group(),FAR=[5.6,5.6,5.8,13.6,12.8,11.4,12];scene.add(belt);sun.scale.setScalar(.95);
+  const{P,moons,glow,sun,sm,rocks}=bodies(scene),belt=new THREE.Group(),FAR=[5.6,5.6,5.8,14.8,12.8,11.4,12];scene.add(belt);sun.scale.setScalar(.95);
   belt.add(rocks(1900,2.35,.2,.05,.007,f=>new THREE.Color(tints[f*tints.length|0])).m);
   let sat=null,paused=false,last=0,time=0,size=0,lost=false,px=Math.min(devicePixelRatio,3);const fit=sharpness(px,2,r=>px=r);
   const its=canvases.map((cv,i)=>({cv,i,x:cv.getContext('2d'),on:false,spin:0,y:0,drag:null}));
