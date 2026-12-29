@@ -46,6 +46,8 @@ nav a.on{background:var(--ink);color:var(--on-accent)}
 .list h3 a::after{content:"";position:absolute;inset:0;border-radius:12px}
 .list h3 a:focus-visible{outline:0}.list h3 a:focus-visible::after{outline:2px solid var(--accent);outline-offset:-2px}
 .list p{font-size:.90625rem;line-height:1.45;color:var(--soft);overflow-wrap:anywhere}
+#people .list li{grid-template-columns:48px minmax(0,1fr);padding:10px 0}#people .list .ic{width:48px;height:48px;padding:10px}#people .list img.ic{padding:0;object-fit:cover}
+.credits{font-size:.8125rem;color:var(--soft)}.credits summary{width:fit-content;padding:8px 0;cursor:pointer}.credits ul{list-style:none}.credits li,.credits p{padding:3px 0}
 #activity:not([hidden]){grid-column:1/-1;display:grid;gap:8px}
 #activity svg{display:block;width:100%;height:auto;fill:#8fe3a8}
 @media(hover:hover) and (pointer:fine){
@@ -223,6 +225,7 @@ html:not(.phone) .planet{display:none}
 .phone .sec:nth-of-type(even) .planet{right:auto;left:-84px}
 .phone #people .planet{left:-36px}.phone #organisations .planet{right:-12px}.phone #contact .planet{width:310px;top:52px;right:-6px}
 .phone .list h3{font-size:1.0625rem}.phone .list p{font-size:.9375rem;margin-top:2px}
+.phone #people .list li{grid-template-columns:60px minmax(0,1fr);gap:14px;padding:14px 0}.phone #people .list .ic{width:60px;height:60px}.phone #people .list svg.ic{padding:14px}.phone .credits summary{padding:12px 0}
 .phone .kit{padding:14px 0;border:0}.phone .kit h3{margin-bottom:8px}
 .phone .twin{margin-inline:-20px 0}
 .phone .pics{display:flex;gap:12px;margin:0 0 0 -20px;padding:4px 20px 8px;overflow:auto hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding:20px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 20px),transparent)}
