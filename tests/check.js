@@ -131,8 +131,8 @@ let b,flat;
   await test('the opening: planets form one at a time from the inside out, a click hurries it, and nobody waits for it with reduced motion',async()=>{
     const names=p=>p.evaluate(()=>[...document.querySelectorAll('.lab')].filter(l=>l.style.opacity==='').length);
     let p=await open('/');await ready(p);assert.equal(await names(p),0,'nothing has formed yet');
-    const order=await p.evaluate(()=>new Promise(done=>{const seen=[];(function look(){document.querySelectorAll('.lab').forEach(l=>{if(l.style.opacity===''&&!seen.includes(l.textContent))seen.push(l.textContent)});seen.length>6?done(seen):requestAnimationFrame(look)})()}));
-    assert.deepEqual(order.filter(x=>x!=='Tool belt'),['About','Projects','Research','People','Organisations','Contact']);assert.deepEqual(p.bad,[]);await p.close();
+    const order=await p.evaluate(()=>new Promise(done=>{const seen=[];(function look(){document.querySelectorAll('.lab').forEach(l=>{if(l.style.opacity===''&&!seen.includes(l.textContent))seen.push(l.textContent)});seen.length>7?done(seen):requestAnimationFrame(look)})()}));
+    assert.deepEqual(order.filter(x=>x!=='Tool belt'),['About','Projects','Research','Reading','People','Organisations','Contact']);assert.deepEqual(p.bad,[]);await p.close();
     p=await open('/');await ready(p);await formed(p);await p.close();
     p=await open('/',{reducedMotion:'reduce'});assert(!await p.isVisible('#birth'));await ready(p);await p.waitForTimeout(300);assert(await names(p)>=5);await p.close();
   });
