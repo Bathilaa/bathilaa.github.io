@@ -1,5 +1,5 @@
 /* The planets, moons, rings and star, shared by the solar system (js/scene.js) and the big planets on phones (js/phone.js).
-   Order: 0 About, 1 Projects, 2 Research, 3 People, 4 Contact (Voyager 1, from js/voyager.js), 5 Organisations. */
+   Order: 0 About, 1 Projects, 2 Research, 3 People, 4 Contact (Voyager 1, from js/voyager.js), 5 Organisations, 6 Reading. */
 function bodies(scene){
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),C=h=>new THREE.Color(h);
 const NOISE=`
@@ -37,12 +37,12 @@ void main(){
   lit=mix(lit,rock,smoothstep(0.,.35,raw-.65*(1.-k)));}
  gl_FragColor=vec4(pow(lit,vec3(1./1.12)),1.);}`;
 const HOT=['#7a1f3d','#e8613c','#ffc27a','#5a1036'];
-const PAL=[['#123a86','#2f86c9','#7cc48c','#d8c48a'],['#0f5c56','#3fb98a','#dcf5ac','#0c4650'],HOT,['#a8386b','#ff8f9d','#ffd3b8','#ffffff'],['#9cc9ea','#ffffff','#d8f0ff','#ffffff'],['#8f7fd6','#e8dcff','#ffd9c2','#ffffff']],KIND=[1,.4,0,4,5,2];
-const RAD=[.86,.86,.86,.68,.62,.7];
+const PAL=[['#123a86','#2f86c9','#7cc48c','#d8c48a'],['#0f5c56','#3fb98a','#dcf5ac','#0c4650'],HOT,['#a8386b','#ff8f9d','#ffd3b8','#ffffff'],['#9cc9ea','#ffffff','#d8f0ff','#ffffff'],['#8f7fd6','#e8dcff','#ffd9c2','#ffffff'],['#9a5f1c','#f5bd52','#fff2cf','#ffffff']],KIND=[1,.4,0,4,5,2,2];
+const RAD=[.86,.86,.86,.68,.62,.7,.78];
 const ball=new THREE.SphereGeometry(1,96,64),mesh=(g,m,p)=>{const o=new THREE.Mesh(g,m);p.add(o);return o};
 const pal=i=>{const o={kind:{value:KIND[i]},t:{value:0},hot:{value:0},dim:{value:0},raw:{value:0},L:{value:V(1)}};['a','b','c','d'].forEach((k,j)=>o[k]={value:C(PAL[i][j])});return o};
 const P=RAD.map((r,i)=>{const g=new THREE.Group();scene.add(g);const u=pal(i),m=mesh(ball,new THREE.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS}),g);
-  m.rotation.z=[.4,.35,.12,-.2,0,.1][i];m.userData.i=i;return{g,m,u,r}});
+  m.rotation.z=[.4,.35,.12,-.2,0,.1,-.45][i];m.userData.i=i;return{g,m,u,r}});
 /* WASP-121 b is stretched towards its star */
 P[2].m.scale.set(1.1,1,1);
 /* rings */

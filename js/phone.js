@@ -51,7 +51,7 @@ Promise.all(['vendor/three.min.js','js/voyager.js','js/bodies.js','js/scene.js']
 /* one renderer draws every big planet that is on screen into its own canvas. A sideways drag spins it, up and down still scrolls */
 function bigPlanets(canvases,tints){
   const gl=new THREE.WebGLRenderer({antialias:true,alpha:true}),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(24,1,.1,100);gl.setClearColor(0,0);gl.setPixelRatio(1);
-  const{P,moons,glow,sun,sm,rocks}=bodies(scene),belt=new THREE.Group(),FAR=[5.6,5.6,5.8,14.8,12.8,11.4,12];scene.add(belt);sun.scale.setScalar(.95);
+  const{P,moons,glow,sun,sm,rocks}=bodies(scene),belt=new THREE.Group(),FAR=[5.6,5.6,5.8,14.8,12.8,11.4,6.5,12];scene.add(belt);sun.scale.setScalar(.95);
   belt.add(rocks(1900,2.35,.2,.05,.007,f=>new THREE.Color(tints[f*tints.length|0])).m);
   let sat=null,paused=false,last=0,time=0,size=0,lost=false,px=Math.min(devicePixelRatio,3);const fit=sharpness(px,2,r=>px=r);
   const its=canvases.map((cv,i)=>({cv,i,x:cv.getContext('2d'),on:false,spin:0,y:0,drag:null}));
@@ -66,12 +66,12 @@ function bigPlanets(canvases,tints){
     for(const o of its){if(!o.on||o.i===4&&!sat)continue;const s=Math.round(o.cv.clientWidth*px);if(!s)continue;
       if(o.cv.width!==s)o.cv.width=o.cv.height=s;if(size!==s)gl.setSize(size=s,s,false);
       if(!o.drag){o.y+=((rest||o.i===4?0:.09)+o.spin)*dt;o.spin*=Math.exp(-dt*1.5)}
-      const i=o.i,q=P[i];P.forEach((p,k)=>p.g.visible=k===i);sun.visible=belt.visible=i===6;
-      cam.position.set(0,i===6?FAR[i]*.42:i===5?1.2:.5,FAR[i]);cam.lookAt(0,0,0);cam.updateMatrixWorld();
+      const i=o.i,q=P[i];P.forEach((p,k)=>p.g.visible=k===i);sun.visible=belt.visible=i===7;
+      cam.position.set(0,i===7?FAR[i]*.42:i===5?1.2:.5,FAR[i]);cam.lookAt(0,0,0);cam.updateMatrixWorld();
       if(q){q.u.t.value=time;q.u.L.value.set(-.75,.65,.7);q.m.rotation.y=o.y}
       if(i===3)moons.forEach(m=>{const a=m.o+time*.5/m.d+o.y*.3;m.m.position.set(Math.cos(a)*m.d*.8,Math.sin(a+m.o)*.3,Math.sin(a)*m.d*.8);m.m.scale.setScalar(m.r);m.u.L.value.copy(q.u.L.value)});
       if(i===4){sat.lookAt(cam.position);sat.rotateZ(-.5);sat.rotateY(-.95+Math.sin(time*.3)*.14+o.y*.6);sat.rotateX(.1)}
-      if(i===6){belt.rotation.y=-o.y*.35;sm.uniforms.t.value=time}
+      if(i===7){belt.rotation.y=-o.y*.35;sm.uniforms.t.value=time}
       gl.render(scene,cam);o.x.clearRect(0,0,s,s);o.x.drawImage(gl.domElement,0,0);o.cv.classList.add('up');
     }
   })(0);

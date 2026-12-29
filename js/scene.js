@@ -1,5 +1,5 @@
 /* The interactive sky: a little solar system that works as the menu.
-   Planet order everywhere: 0 About, 1 Projects, 2 Research, 3 People, 4 Contact (Voyager 1), 5 Organisations. 6 is the Tool belt.
+   Planet order everywhere: 0 About, 1 Projects, 2 Research, 3 People, 4 Contact (Voyager 1), 5 Organisations, 6 Reading. 7 is the Tool belt.
    phone is for the sky at the top of the phone page, which never opens a planet.
    startSky returns {ready, done, open(i), light(i), pause(on)}. done resolves when Voyager 1 has arrived too. ready resolves once everything can be drawn without a stall. It throws if WebGL is missing, and the page then stays a normal scrolling page. */
 function startSky({canvas:cv,box,labs,colors,tints,onOpen,onLight,phone=false}){
@@ -11,7 +11,7 @@ let cur=-1,paused=false;
 const most=Math.min(devicePixelRatio,phone?3:2),dotSize={value:most};gl.setPixelRatio(most);
 const fit=sharpness(most,phone?2:1.5,r=>{gl.setPixelRatio(r);dotSize.value=r;gl.setSize(W,H,false)});
 gl.setClearColor(getComputedStyle(document.documentElement).getPropertyValue('--bg').trim());
-const ORB=[5.1,9.9,9.9,12.8,12.8,12.8],SPD=[.065,.045,.045,.035,.035,.035],A0=[5.75,1.75,4.1,3.2,6.72,5.15],BELT=7.5,TOOLS=6;
+const ORB=[5.1,9.9,9.9,12.8,12.8,12.8,9.9],SPD=[.065,.045,.045,.035,.035,.035,.045],A0=[5.75,1.75,4.1,3.2,6.72,5.15,6.1],BELT=7.5,TOOLS=7;
 const{P,moons,ring,glow,key,sun,sm,rocks}=bodies(scene);P.forEach((q,i)=>Object.assign(q,{a:A0[i],w:0,s:1,h:0,hv:0,y:0}));
 /* Voyager 1 is by far the slowest thing to prepare, so it comes last, once the planets are up */
 let sat=null,satMats=[];
@@ -34,7 +34,7 @@ const beltAt=(a,o)=>o.set(Math.cos(a-belt.rotation.y)*BELT,0,Math.sin(a-belt.rot
 
 /* The opening, about eight seconds on one clock (born, in seconds): a cloud falls in and the star lights up, what's left spreads into a disc with rings,
    then each ring gathers into its planet, from the inside out. The dust that never became a planet is the tool belt. A click, a key or going to a section hurries it along. */
-const LIT=2.2,LONG=1.9,FROM=[3,3.65,4.3,4.95,0,5.5],END=8.3,HOME=[0,1,2,3,5];
+const LIT=2.2,LONG=1.9,FROM=[3,3.5,4,5.05,0,5.5,4.5],END=8.3,HOME=[0,1,2,3,5,6];
 const part=(from,long)=>Math.max(0,Math.min(1,(born-from)/long)),ease=t=>t*t*(3-2*t);
 let born=calm.matches?99:0,first=born,rate=1,arrived=1e9;
 /* in full on a first visit or a refresh, quicker when coming back from another page */
@@ -44,35 +44,35 @@ const cloud=(()=>{const n=phone?10000:17000,R=Math.random,p=new Float32Array(n*3
   /* a lumpy cloud: most of the dust starts near one of a few knots */
   const knots=Array.from({length:9},()=>V().randomDirection().multiplyScalar(4+R()*8).multiply(V(1,.55,1)));
   for(let i=0;i<n;i++){const v=V().randomDirection().multiplyScalar(R()<.6?Math.pow(R(),.6)*5:3+R()*11).multiply(V(1,.6,1));if(R()<.75)v.add(knots[i%9]);if(v.length()>14)v.setLength(9+R()*5);p.set([v.x,v.y,v.z],i*3);
-    /* home: 0 to 4 a planet, 5 the tool belt, 6 the star */
-    const k=R(),home=k<.58?i%5:k<.7?5:6,puff=R()<.012;
-    to.set([home<5?ORB[HOME[home]]:home<6?BELT:.4,bump()*(home<5?.62:.5),(R()*2-1)*Math.PI,bump()*.16],i*4);
+    /* home: 0 to 5 a planet, 6 the tool belt, 7 the star */
+    const k=R(),home=k<.62?i%6:k<.73?6:7,puff=R()<.012;
+    to.set([home<6?ORB[HOME[home]]:home<7?BELT:.4,bump()*(home<6?.62:.5),(R()*2-1)*Math.PI,bump()*.16],i*4);
     my.set([home,R(),puff?2.6+R()*2.4:.035+Math.pow(R(),6)*.09,puff?1:0],i*4)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('to',new THREE.BufferAttribute(to,4));g.setAttribute('my',new THREE.BufferAttribute(my,4));
-  const u={b:{value:0},px:{value:1},at:{value:[0,0,0,0,0]},from:{value:HOME.map(i=>FROM[i])},tint:{value:HOME.map(i=>C(colors[i]))}};
+  const u={b:{value:0},px:{value:1},at:{value:[0,0,0,0,0,0]},from:{value:HOME.map(i=>FROM[i])},tint:{value:HOME.map(i=>C(colors[i]))}};
   const o=new THREE.Points(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:u,vertexShader:`
-attribute vec4 to,my;uniform float b,px,at[5],from[5];uniform vec3 tint[5];varying vec4 c;varying float soft;
+attribute vec4 to,my;uniform float b,px,at[6],from[6];uniform vec3 tint[6];varying vec4 c;varying float soft;
 void main(){
  int k=int(my.x+.5);float e=my.y,fall=smoothstep(0.,1.,(b-e*.7)/${(LIT+.1).toFixed(1)}),end=4.6,A=0.,u=0.;vec3 hue=vec3(.55,.5,.85);
- for(int i=0;i<5;i++)if(i==k){end=from[i]+${LONG};A=at[i];hue=tint[i];float s=clamp((b-from[i]-e*${(LONG*.5).toFixed(3)})/${(LONG*.5).toFixed(3)},0.,1.);u=s*s*(1.6-.6*s);}
+ for(int i=0;i<6;i++)if(i==k){end=from[i]+${LONG};A=at[i];hue=tint[i];float s=clamp((b-from[i]-e*${(LONG*.5).toFixed(3)})/${(LONG*.5).toFixed(3)},0.,1.);u=s*s*(1.6-.6*s);}
  /* everything turns the same way, faster close to the star, and slows into step with its planet */
- float g=max(0.,1.-b/end),turn=-g*g*(k==6?7.:30./to.x),far=1.-u,ang=A+to.z*far+turn;
- float R=to.x+to.y*far+(k<5?.9*(1.-smoothstep(1.6,3.,b))*sin(e*40.):0.);
+ float g=max(0.,1.-b/end),turn=-g*g*(k==7?7.:30./to.x),far=1.-u,ang=A+to.z*far+turn;
+ float R=to.x+to.y*far+(k<6?.9*(1.-smoothstep(1.6,3.,b))*sin(e*40.):0.);
  vec3 disc=vec3(cos(ang)*R,to.w*far,sin(ang)*R);
- if(k<5){float w=e*50.+b*5.;disc+=vec3(cos(w),sin(e*91.),sin(w))*u*far*2.2;}
+ if(k<6){float w=e*50.+b*5.;disc+=vec3(cos(w),sin(e*91.),sin(w))*u*far*2.2;}
  float q=turn*.35,cs=cos(q),sn=sin(q);vec3 p=position*(1.-.12*b);p=vec3(p.x*cs-p.z*sn,p.y,p.x*sn+p.z*cs);
  p=mix(p,disc,fall);vec4 m=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*m;gl_PointSize=max(1.5,my.z*px/-m.z);
  float a=smoothstep(0.,.7,b-e*.4),heat=exp(-length(p)*.17)*smoothstep(.6,${LIT},b);
  vec3 mist=mix(vec3(.42,.4,.95),vec3(.95,.5,.75),smoothstep(-6.,7.,position.x+position.y));
  c.rgb=mix(mix(mist,mix(hue,vec3(1.,.85,.75),.25),fall),vec3(1.,.62,.32),heat*.85);
- a*=k==6?1.-smoothstep(.85,1.,fall):k==5?1.-smoothstep(3.3,4.8,b):1.-smoothstep(.9,1.,u);
+ a*=k==7?1.-smoothstep(.85,1.,fall):k==6?1.-smoothstep(3.3,4.8,b):1.-smoothstep(.9,1.,u);
  c.a=a*(my.w>.5?.06*(1.-smoothstep(.55,1.,fall)):.75);soft=my.w;}`,
   fragmentShader:'varying vec4 c;varying float soft;void main(){float r=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(c.rgb,c.a*(soft>.5?pow(max(0.,1.-r),2.):smoothstep(1.,.35,r)));}'}));o.frustumCulled=false;scene.add(o);return{o,u}})();
 /* camera on critically damped springs: px py pz lx ly lz ox oy */
 const now=new Float64Array(8),vel=new Float64Array(8),to=new Float64Array(8);
 let sunR=2.25,az=.5,el=.56,vaz=0,W=1,H=1,asp=1,time=0,flow=1;
 /* how much of its arrival spin each one still has to turn, in radians */
-const turn=[0,0,0,0,0,0,0];
+const turn=[0,0,0,0,0,0,0,0];
 let hov=-1,beltHot=0,dimB=0,held=-1,down=null;
 const up=V(0,1,0),tmp=V(),tp=V();
 function target(){
