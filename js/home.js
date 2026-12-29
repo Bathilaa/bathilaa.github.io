@@ -87,7 +87,8 @@ for(const box of[$('labels'),$('nav')]){
   box.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))sky?.light(from(e))});box.addEventListener('focusout',()=>sky?.light(-1))}
 
 show();
-const load=src=>new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src,async:false,onload:ok,onerror:no})));
+/* the same ?v= as this file, so a new version never mixes with files a browser kept from the last one */
+const v=new URL(document.currentScript.src).search,load=src=>new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src:src+v,async:false,onload:ok,onerror:no})));
 Promise.all(['vendor/three.min.js','js/voyager.js','js/bodies.js','js/scene.js'].map(load)).then(()=>{
   const tint=e=>e.style.getPropertyValue('--c').trim();
   sky=startSky({canvas:$('sky'),box:site,labs,colors:secs.map(tint),tints:[...document.querySelectorAll('.kit')].map(tint),onOpen:open,onLight:mark});

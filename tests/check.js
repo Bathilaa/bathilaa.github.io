@@ -27,6 +27,12 @@ let b,flat;
     for(const l of links.filter(l=>l.startsWith(base))){const x=new URL(l),f=file(x.pathname);assert(fs.existsSync(f),'dead link '+l);if(x.hash)assert(fs.readFileSync(f,'utf8').includes(`id="${x.hash.slice(1)}"`),'no target '+l)}
     await p.context().close()});
 
+  /* browsers keep css and js for hours, so their address has to change whenever they do */
+  await test('every page asks for the current css and js',async()=>{
+    const dirs=['css','js','vendor'],all=dirs.flatMap(d=>fs.readdirSync(path.join(root,d)).sort().map(f=>fs.readFileSync(path.join(root,d,f)))),v=require('crypto').createHash('sha256').update(Buffer.concat(all)).digest('hex').slice(0,8);
+    for(const u of PAGES){const t=fs.readFileSync(file(u),'utf8'),refs=[...t.matchAll(/(?:href|src)="[^"]*\.(?:css|js)(\?v=\w+)?"/g)];assert(refs.length);for(const r of refs)assert.equal(r[1],'?v='+v,u+' needs ?v='+v)}
+    assert(fs.readFileSync(file('/'),'utf8').includes(`href:href+'?v=${v}'`),'the preloads need ?v='+v)});
+
   await test('old links open their section, Back closes it',async()=>{
     const p=await open('/#contact');await ready(p);assert(await p.isVisible('#contact'));assert(!await p.isVisible('#about'));
     await p.goto(base+'/');await ready(p);await p.click('nav a[href="#projects"]');await p.waitForTimeout(500);assert(await p.isVisible('#projects'));
@@ -120,8 +126,8 @@ let b,flat;
     const p=await open('/',o,br);assert(!await p.isVisible('#sky'));let y=0;for(const id of IDS){assert(await p.isVisible('#'+id),id);const g=await p.locator('#'+id).boundingBox();assert(g.y>=y,'overlap at '+id);y=g.y+g.height-1}await p.context().close()});
 
   await test('if the 3D files or the graphics fail, the page becomes a normal one',async()=>{
-    const c=await b.newContext(),p=await c.newPage();await p.route('**/three.min.js',r=>r.abort());await p.goto(base+'/');await p.waitForSelector('html:not(.live)');for(const id of IDS)assert(await p.isVisible('#'+id),id);
-    await p.unroute('**/three.min.js');await p.goto(base+'/?again');await ready(p);await p.evaluate(()=>document.querySelector('#sky').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
+    const c=await b.newContext(),p=await c.newPage();await p.route('**/three.min.js*',r=>r.abort());await p.goto(base+'/');await p.waitForSelector('html:not(.live)');for(const id of IDS)assert(await p.isVisible('#'+id),id);
+    await p.unroute('**/three.min.js*');await p.goto(base+'/?again');await ready(p);await p.evaluate(()=>document.querySelector('#sky').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());
     await p.waitForSelector('html:not(.live)');assert(await p.isVisible('#contact'));await c.close()});
 
   await test('text at double size still fits and closes',async()=>{

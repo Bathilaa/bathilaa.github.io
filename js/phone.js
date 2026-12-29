@@ -39,7 +39,8 @@ let due=false;addEventListener('scroll',()=>{if(!due){due=true;requestAnimationF
 new ResizeObserver(measure).observe(document.body);addEventListener('resize',measure);measure();
 if(location.hash)document.getElementById(location.hash.slice(1))?.scrollIntoView({behavior:'instant'});
 
-const load=src=>new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src,async:false,onload:ok,onerror:no})));
+/* the same ?v= as this file, so a new version never mixes with files a browser kept from the last one */
+const v=new URL(document.currentScript.src).search,load=src=>new Promise((ok,no)=>document.head.append(Object.assign(document.createElement('script'),{src:src+v,async:false,onload:ok,onerror:no})));
 Promise.all(['vendor/three.min.js','js/voyager.js','js/bodies.js','js/scene.js'].map(load)).then(async()=>{
   sky=startSky({phone:true,canvas:$('sky'),box:$('system'),labs,colors:byIndex.map(tint),tints,onOpen:i=>{if(i>=0)visit(byIndex[i])},onLight:i=>labs.forEach((b,k)=>b.classList.toggle('on',k===i))});
   $('sky').addEventListener('webglcontextlost',plain);
