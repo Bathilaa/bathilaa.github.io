@@ -90,7 +90,7 @@ function target(){
 function look(){cam.position.set(now[0],now[1],now[2]);cam.lookAt(now[3],now[4],now[5]);cam.setViewOffset(W,H,-now[6]*W,-now[7]*H,W,H);cam.updateMatrixWorld()}
 function step(dt){const w=5.2;for(let n=Math.ceil(dt/.008),h=dt/n;n>0;n--)for(let i=0;i<8;i++){vel[i]+=((to[i]-now[i])*w*w-2*w*vel[i])*h;now[i]+=vel[i]*h}}
 const snap=()=>{target();now.set(to);vel.fill(0)};
-function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;asp=W/H;gl.setSize(W,H,false);cam.aspect=asp;place(0);snap()}
+function size(){W=box.clientWidth;H=box.clientHeight;if(!W||!H)return;asp=W/H;gl.setSize(W,H,false);cam.aspect=asp;place(0);snap();wake()}
 function place(dt){
   const still=paused||calm.matches;flow+=((still||cur>=0?0:1)-flow)*Math.min(1,dt*4);
   for(let i=0;i<turn.length;i++)turn[i]*=Math.exp(-dt*1.7);
@@ -123,7 +123,9 @@ function place(dt){
   sm.uniforms.t.value=time;sm.uniforms.dim.value=cur<0?Math.max(dimB,beltHot):0;glow.material.opacity=(1-sm.uniforms.dim.value*.55)*lit+(1-lit)*pre*.8;
   orbits.children.forEach(l=>{const h=hov>=0&&hov<TOOLS&&cur<0&&ORB[hov]===l.userData.r;l.material.opacity+=((h?.7:hov>=0&&cur<0?.07:faint*l.userData.in())-l.material.opacity)*(1-Math.exp(-dt*9))});
 }
-const light=i=>{if(i===hov)return;hov=i;onLight(i)};
+const light=i=>{if(i===hov)return;hov=i;wake();onLight(i)};
+/* paused or with reduced motion, drawing stops once everything has settled, and any of these starts it again */
+let woke=0;const wake=()=>woke=performance.now();['pointerdown','pointermove','pointerup','pointercancel'].forEach(e=>cv.addEventListener(e,wake));
 cv.addEventListener('pointerleave',()=>light(-1));
 
 /* pointer: tap opens, drag turns the sky, dragging a planet flings it */
@@ -158,6 +160,7 @@ let last=0,on=false,inView=true;new IntersectionObserver(e=>inView=e[0].isInters
 function frame(ms){
   requestAnimationFrame(frame);if(!inView){if(on&&born<END)skip(),born+=.05;return}
   const gap=ms-last,dt=Math.min(.05,gap/1000||0);last=ms;if(!paused&&!calm.matches)time+=dt;
+  if((paused||calm.matches)&&sat&&!down&&performance.now()-woke>6000)return;
   if(sat)fit(gap);
   if(vaz&&!down){az+=vaz*dt;vaz*=Math.exp(-dt*2.2);if(Math.abs(vaz)<.002)vaz=0}
   if(on)born+=Math.min(.1,gap/1000||0)*rate;else return;
@@ -178,7 +181,7 @@ let start;const ready=new Promise(r=>start=r),done=(async()=>{await warm(scene,0
   /* it takes a moment to build, so not in the middle of someone's scroll */
   while(cur!==4&&(born<END||performance.now()-busy<900))await nap(100);
   const v=voyager(gl,glow.material.map);P[4].g.add(v.model);P[4].g.visible=false;await nap(60);await warm(P[4].g,cur===4?0:60);
-  ({model:sat,materials:satMats}=v);arrived=calm.matches?-9:born;
+  ({model:sat,materials:satMats}=v);arrived=calm.matches?-9:born;wake();
 })().catch(e=>console.warn("Part of the sky could not be drawn.",e));
-return{ready,done,open(i){if(i>=0)skip();if(i!==cur&&i>=0&&!paused&&!calm.matches)turn[i]=Math.PI*6;cur=i;light(-1)},light,pause(on){paused=on}};
+return{ready,done,open(i){if(i>=0)skip();if(i!==cur&&i>=0&&!paused&&!calm.matches)turn[i]=turn[i]%(Math.PI*6)+Math.PI*6;cur=i;wake();light(-1)},light,pause(on){paused=on;wake()}};
 }

@@ -14,20 +14,22 @@
 <meta property="og:image" content="https://bathila.com/img/share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="css/site.css?v=db52c2c6">
+<link rel="stylesheet" href="css/site.css?v=9782adc3">
 <script>
 /* 3D only where it works; otherwise this stays a normal scrolling page. Small screens get the phone version */
 try{if(document.createElement('canvas').getContext('webgl')){
-  const small=matchMedia('(max-width:760px),(max-height:499px) and (pointer:coarse)');small.onchange=()=>location.reload();
+  const small=matchMedia('(max-width:760px),(max-height:499px) and (pointer:coarse)');const was=small.matches;
+  /* printing changes the width too, but only for the paper */
+  small.onchange=()=>{if(small.matches!==was&&!matchMedia('print').matches)location.reload()};
   document.documentElement.classList.add(small.matches?'phone':'live');
   /* fetch the 3D files alongside the page, not after it */
-  for(const href of['vendor/three.min.js','js/voyager.js','js/bodies.js','js/scene.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'script',href:href+'?v=db52c2c6'}));
+  for(const href of['vendor/three.min.js','js/voyager.js','js/bodies.js','js/scene.js'])document.head.append(Object.assign(document.createElement('link'),{rel:'preload',as:'script',href:href+'?v=9782adc3'}));
 }}catch(e){}
 </script>
-<script defer src="js/ship.js?v=db52c2c6"></script>
-<script defer src="js/github.js?v=db52c2c6"></script>
-<script defer src="js/home.js?v=db52c2c6" onerror="document.documentElement.classList.remove('live')"></script>
-<script defer src="js/phone.js?v=db52c2c6" onerror="document.documentElement.classList.remove('phone')"></script>
+<script defer src="js/ship.js?v=9782adc3"></script>
+<script defer src="js/github.js?v=9782adc3"></script>
+<script defer src="js/home.js?v=9782adc3" onerror="document.documentElement.classList.remove('live')"></script>
+<script defer src="js/phone.js?v=9782adc3" onerror="document.documentElement.classList.remove('phone')"></script>
 </head>
 <body>
 <svg class="sprite" aria-hidden="true">
@@ -87,20 +89,20 @@ try{if(document.createElement('canvas').getContext('webgl')){
       </section>
       <section class="sec" id="projects" data-i="1" style="--c:#8fe3a8" aria-labelledby="projects-t" tabindex="-1">
         <div class="ph"><h2 id="projects-t">Projects</h2><p class="lead">Things I’ve built, and what they do.</p></div>
-        <div class="scroll"><ul class="list">
-          <li><svg class="ic" aria-hidden="true"><use href="#i-cloud-rain"/></svg><div><h3><a href="projects/#weather">Is it just me? Weather hunches, fact-checked</a></h3><p>Are summers really getting longer? This site tests hunches like that against 45 years of NASA data. Built with Naveen Herath for NASA Space Apps 2026.</p></div></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-language"/></svg><div><h3><a href="projects/#translation">Translating videos, start to finish</a></h3><p>Puts an e-learning video into another language: the slides, the voice and the subtitles. I built the vision and speech parts.</p></div></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-train"/></svg><div><h3><a href="projects/#tube">How busy will the Tube be?</a></h3><p>Predicts daily passenger numbers across the TfL network from weather, bank holidays and Covid restrictions.</p></div></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-chart-dots-3"/></svg><div><h3><a href="projects/#peak">Finding the peak without a map</a></h3><p>Eight hidden functions, one guess a week for each. After ten rounds I’d beaten the starting best on six of them.</p></div></li>
+        <div class="scroll"><ul class="list pics">
+          <li><div class="pic" style="aspect-ratio:1200/787"></div><svg class="ic" aria-hidden="true"><use href="#i-cloud-rain"/></svg><div><h3><a href="projects/#weather">Is it just me? Weather hunches, fact-checked</a></h3><p>Are summers really getting longer? This site tests hunches like that against 45 years of NASA data. Built with Naveen Herath for NASA Space Apps 2026.</p></div></li>
+          <li><div class="pic"></div><svg class="ic" aria-hidden="true"><use href="#i-language"/></svg><div><h3><a href="projects/#translation">Translating videos, start to finish</a></h3><p>Puts an e-learning video into another language: the slides, the voice and the subtitles. I built the vision and speech parts.</p></div></li>
+          <li><div class="pic"></div><svg class="ic" aria-hidden="true"><use href="#i-train"/></svg><div><h3><a href="projects/#tube">How busy will the Tube be?</a></h3><p>Predicts daily passenger numbers across the TfL network from weather, bank holidays and Covid restrictions.</p></div></li>
+          <li><div class="pic"></div><svg class="ic" aria-hidden="true"><use href="#i-chart-dots-3"/></svg><div><h3><a href="projects/#peak">Finding the peak without a map</a></h3><p>Eight hidden functions, one guess a week for each. After ten rounds I’d beaten the starting best on six of them.</p></div></li>
         </ul></div>
         <a class="full" href="projects/">All projects, in full<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
       </section>
       <section class="sec" id="research" data-i="2" style="--c:#ff9a62" aria-labelledby="research-t" tabindex="-1">
         <div class="ph"><h2 id="research-t">Research</h2><p class="lead">Three questions I’ve tested with data.</p></div>
-        <div class="scroll"><ul class="list">
-          <li><svg class="ic" aria-hidden="true"><use href="#i-user-check"/></svg><div><h3><a href="research/#oversight">Do people read what AI agents ask them to approve?</a></h3><p>In a small pilot with 13 volunteers, all 16 approvals of a planted dangerous request came too fast to have been read. An early, exploratory result, with Apart Research.</p></div></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-shield-search"/></svg><div><h3><a href="research/#fraud">Can a model catch bank transfer scams?</a></h3><p>My MSc dissertation compared five approaches on synthetic UK banking data. The best one caught 97.8% of the fraud, and 84.9% of its alerts were right.</p></div></li>
-          <li><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><div><h3><a href="research/#exoplanet">What is an exoplanet’s atmosphere made of?</a></h3><p>My BSc dissertation studied WASP-121 b as it crossed its star, in 24 wavelengths of light. This planet is modelled on it.</p></div></li>
+        <div class="scroll"><ul class="list pics">
+          <li><div class="pic"></div><svg class="ic" aria-hidden="true"><use href="#i-user-check"/></svg><div><h3><a href="research/#oversight">Do people read what AI agents ask them to approve?</a></h3><p>In a small pilot with 13 volunteers, all 16 approvals of a planted dangerous request came too fast to have been read. An early, exploratory result, with Apart Research.</p></div></li>
+          <li><div class="pic"></div><svg class="ic" aria-hidden="true"><use href="#i-shield-search"/></svg><div><h3><a href="research/#fraud">Can a model catch bank transfer scams?</a></h3><p>My MSc dissertation compared five approaches on synthetic UK banking data. The best one caught 97.8% of the fraud, and 84.9% of its alerts were right.</p></div></li>
+          <li><div class="pic"></div><svg class="ic" aria-hidden="true"><use href="#i-planet"/></svg><div><h3><a href="research/#exoplanet">What is an exoplanet’s atmosphere made of?</a></h3><p>My BSc dissertation studied WASP-121 b as it crossed its star, in 24 wavelengths of light. This planet is modelled on it.</p></div></li>
         </ul></div>
         <a class="full" href="research/">All research, with methods and limits<svg class="ic" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
       </section>

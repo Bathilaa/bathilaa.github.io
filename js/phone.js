@@ -2,7 +2,7 @@
    index.html adds "phone" to the page when the screen is small and WebGL works. If anything here fails, "phone" goes and a plain page is left. */
 if(document.documentElement.classList.contains('phone')){
 const $=i=>document.getElementById(i),root=document.documentElement,calm=matchMedia('(prefers-reduced-motion:reduce)');
-const plain=()=>root.classList.remove('phone');
+const plain=()=>{root.classList.remove('phone');pause.remove();document.querySelectorAll('.twin').forEach(r=>{r.classList.remove('twin');r.lastChild.remove()})};
 const secs=[...document.querySelectorAll('.sec')],byIndex=[...secs].sort((a,b)=>a.dataset.i-b.dataset.i),name=s=>s.querySelector('h2').textContent,tint=e=>e.style.getPropertyValue('--c').trim();
 const tints=[...document.querySelectorAll('.kit')].map(tint);
 
@@ -14,8 +14,8 @@ document.querySelectorAll('.row').forEach(r=>{const c=r.firstChild.cloneNode(tru
 
 /* projects and research become cards you swipe sideways, with the pictures from their own pages */
 for(const s of['projects','research'].map($)){
-  const list=s.querySelector('.list');list.classList.add('pics');
-  for(const li of list.children){const box=document.createElement('div');box.className='pic';box.append(li.querySelector('.ic').cloneNode(true));li.prepend(box)}
+  const list=s.querySelector('.list');
+  for(const li of list.children)li.querySelector('.pic').append(li.querySelector('.ic').cloneNode(true));
   const url=s.querySelector('.full').href;
   fetch(url).then(r=>r.ok?r.text():Promise.reject(r.status)).then(t=>{const page=new DOMParser().parseFromString(t,'text/html');
     for(const li of list.children){const fig=page.getElementById(li.querySelector('a').hash.slice(1))?.querySelector('figure'),art=fig?.querySelector('img,svg');if(!art)continue;
@@ -59,12 +59,12 @@ function bigPlanets(canvases,tints){
   const see=new IntersectionObserver(es=>es.forEach(e=>{const o=its.find(o=>o.cv===e.target);if(e.isIntersecting&&!o.on&&!calm.matches&&!paused&&o.i!==4)o.spin=5;o.on=e.isIntersecting}),{threshold:.05});
   its.forEach(o=>{see.observe(o.cv);
     o.cv.addEventListener('pointerdown',e=>{if(o.drag)return;o.drag={id:e.pointerId,x:e.clientX,v:0,t:e.timeStamp};o.spin=0;o.cv.setPointerCapture(e.pointerId)});
-    o.cv.addEventListener('pointermove',e=>{const d=o.drag;if(d?.id!==e.pointerId)return;const turn=(e.clientX-d.x)*.011;o.y+=turn;d.v=d.v*.5+turn/Math.max(.004,(e.timeStamp-d.t)/1000)*.5;d.x=e.clientX;d.t=e.timeStamp});
+    o.cv.addEventListener('pointermove',e=>{const d=o.drag;if(d?.id!==e.pointerId)return;const turn=(e.clientX-d.x)*.011;o.y+=turn;d.v=d.v*.5+turn/Math.max(.004,(e.timeStamp-d.t)/1000)*.5;d.x=e.clientX;d.t=e.timeStamp;o.drawn=0});
     const up=e=>{if(o.drag?.id!==e.pointerId)return;o.spin=calm.matches||e.timeStamp-o.drag.t>90?0:Math.max(-9,Math.min(9,o.drag.v));o.drag=null};o.cv.addEventListener('pointerup',up);o.cv.addEventListener('pointercancel',up)});
   gl.domElement.addEventListener('webglcontextlost',()=>{lost=true;plain()});
   (function frame(ms){
     if(lost)return;requestAnimationFrame(frame);const gap=ms-last,dt=Math.min(.05,gap/1000||0),rest=paused||calm.matches;last=ms;if(!rest)time+=dt;if(sat&&its.some(o=>o.on))fit(gap);
-    for(const o of its){if(!o.on||o.i===4&&!sat)continue;const s=Math.round(o.cv.clientWidth*px);if(!s)continue;
+    for(const o of its){if(!o.on||o.i===4&&!sat)continue;const s=Math.round(o.cv.clientWidth*px);if(!s||rest&&!o.drag&&Math.abs(o.spin)<.01&&o.drawn===s)continue;o.drawn=s;
       if(o.cv.width!==s)o.cv.width=o.cv.height=s;if(size!==s)gl.setSize(size=s,s,false);
       if(!o.drag){o.y+=((rest||o.i===4?0:.09)+o.spin)*dt;o.spin*=Math.exp(-dt*1.5)}
       const i=o.i,q=P[i];P.forEach((p,k)=>p.g.visible=k===i);sun.visible=belt.visible=i===7;
