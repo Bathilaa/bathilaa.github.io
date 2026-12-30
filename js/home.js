@@ -5,7 +5,9 @@ const $=i=>document.getElementById(i),site=$('site'),panel=$('panel');
 const secs=[...panel.querySelectorAll('.sec')].sort((a,b)=>a.dataset.i-b.dataset.i),order=[...$('nav').querySelectorAll('a')].map(a=>a.hash.slice(1));
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 let sky=null,cur=-1,back=null,keys=false,paused=false;
-const plain=()=>document.documentElement.classList.remove('live');
+const off=new AbortController(),signal=off.signal;
+/* back to a normal page: no planet-to-planet scrolling, no doubled skills */
+const plain=()=>{document.documentElement.classList.remove('live');off.abort();$('home').onclick=null;links.forEach(a=>a.removeAttribute('aria-current'));document.querySelectorAll('.twin').forEach(r=>{r.classList.remove('twin');r.lastChild.remove()})};
 
 $('labels').innerHTML=secs.map((s,i)=>`<button class="lab" data-i="${i}" tabindex="-1">${s.querySelector('h2').textContent}</button>`).join('');
 const labs=[...$('labels').children],links=[...$('nav').querySelectorAll('a')],idx=id=>secs.findIndex(s=>s.id===id);
@@ -37,7 +39,7 @@ function show(){
 }
 const open=i=>{if(i<0)close();else if(i!==cur)location.hash=secs[i].id};
 function close(){if(cur<0)return;history.pushState(null,'',location.pathname+location.search);show()}
-addEventListener('hashchange',show);addEventListener('popstate',show);
+addEventListener('hashchange',show,{signal});addEventListener('popstate',show,{signal});
 
 $('close').onclick=close;$('home').onclick=e=>{if(e.metaKey||e.ctrlKey||e.shiftKey)return;e.preventDefault();close()};
 const read=d=>{const b=secs[cur].querySelector('.scroll');b.scrollBy({top:d*b.clientHeight*.75,behavior:calm.matches?'auto':'smooth'})};
@@ -66,18 +68,18 @@ site.addEventListener('wheel',e=>{
   sum+=y;
   if(wait||Math.abs(sum)<20)return;
   fresh=false;lastStep=e.timeStamp;step(Math.sign(sum));sum=0;
-},{passive:false});
+},{passive:false,signal});
 /* a swipe up or down does the same, unless it started on a planet, which it flings */
 let touch=null;
 site.addEventListener('touchstart',e=>{const t=e.touches[0],inPanel=e.target.closest('.panel');
-  touch=e.touches.length>1||e.target.closest('nav')||labs.some(b=>b.classList.contains('on')&&secs[b.dataset.i].id!=='tools')?null:{x:t.clientX,y:t.clientY,up:inPanel&&more(-1),down:inPanel&&more(1),text:e.target.closest('.scroll')}},{passive:true});
+  touch=e.touches.length>1||e.target.closest('nav')||labs.some(b=>b.classList.contains('on')&&secs[b.dataset.i].id!=='tools')?null:{x:t.clientX,y:t.clientY,up:inPanel&&more(-1),down:inPanel&&more(1),text:e.target.closest('.scroll')}},{passive:true,signal});
 site.addEventListener('touchend',e=>{if(!touch)return;const t=e.changedTouches[0],y=touch.y-t.clientY,go=Math.abs(y)>50&&Math.abs(y)>1.5*Math.abs(t.clientX-touch.x),stay=y>0?touch.down:touch.up,text=touch.text;
-  touch=null;if(go&&!stay)step(Math.sign(y));else if(go&&!text)read(Math.sign(y))});
+  touch=null;if(go&&!stay)step(Math.sign(y));else if(go&&!text)read(Math.sign(y))},{signal});
 
 addEventListener('keydown',e=>{keys=true;if(e.metaKey||e.ctrlKey||e.altKey)return;
   if(e.key==='Escape')close();
   const d={ArrowRight:1,ArrowDown:1,PageDown:1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];
-  if(d&&!e.repeat&&(/Left|Right/.test(e.key)||!more(d))){e.preventDefault();step(d)}});
+  if(d&&!e.repeat&&(/Left|Right/.test(e.key)||!more(d))){e.preventDefault();step(d)}},{signal});
 
 /* one highlight for a planet, its name and its menu item, wherever the pointer is */
 const mark=i=>{labs.forEach((b,k)=>b.classList.toggle('on',k===i));links.forEach(a=>a.classList.toggle('on',i>=0&&a.hash.slice(1)===secs[i].id))};
