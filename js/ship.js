@@ -12,7 +12,7 @@ let len=0,last=0,rest,drag=null,glide=0,named=-1;
 const put=p=>{const x=p/n*len,s=down?`translateY(${x}px)`:`translateX(${x}px)`;ship.style.transform=s;tag.style.transform=s;trail.style.transform=`scale${down?'Y':'X'}(${Math.max(0,Math.min(1,p/n))})`};
 const move=p=>{
   if(Math.abs(p-last)>.001){ship.classList.toggle('back',p<last);ship.classList.add('fly');clearTimeout(rest);rest=setTimeout(()=>ship.classList.remove('fly','back'),down?160:900)}
-  last=p;put(p);const k=Math.round(p);if(k!==named){named=k;dots.forEach((d,i)=>{d.classList.toggle('was',i<=k);d.classList.toggle('here',i===k)});tag.textContent=stops[Math.max(0,Math.min(n,k))][1]}
+  last=p;put(p);const k=Math.round(p);if(k!==named){named=k;dots.forEach((d,i)=>{d.classList.toggle('was',i<=k)});tag.textContent=stops[Math.max(0,Math.min(n,k))][1]}
 };
 new ResizeObserver(()=>{len=down?rail.clientHeight:rail.clientWidth;rail.classList.add('still');put(last);ship.offsetWidth;rail.classList.remove('still')}).observe(rail);
 if(go)rail.addEventListener('click',e=>{const a=e.target.closest('a');if(a){e.preventDefault();go(dots.indexOf(a))}});
@@ -30,5 +30,5 @@ if(onDrag){
   addEventListener('pointerdown',()=>{if(drag?.id===-1){cancelAnimationFrame(glide);drag=null;rail.classList.remove('held')}},true);
 }
 put(0);move(0);
-return{at(p){if(!drag)move(p)},rail};
+return{at(p){if(!drag)move(p)}};
 }
