@@ -150,5 +150,40 @@ let b,flat;
     assert.equal(await p.evaluate(()=>[...document.querySelectorAll('.sec')].filter(s=>s.checkVisibility()).map(s=>s.id).join()),'contact');
     const g=await p.locator('#panel').boundingBox();assert(g.x>=0&&g.x+g.width<=800);await p.keyboard.press('Escape');await p.waitForSelector('#panel',{state:'hidden',timeout:3000});assert.deepEqual(p.bad,[]);await p.context().close()});
 
+  /* bits that only show when something goes wrong, or on a phone held sideways */
+  await test('the backup page scrolls like any page, and its phone menu has no pause button',async()=>{
+    const go=async o=>{const c=await b.newContext({viewport:{width:1280,height:800},...o}),p=await c.newPage();await p.route('**/three.min.js*',r=>r.abort());await p.goto(base+'/');await p.waitForSelector('html:not(.live):not(.phone)');return p};
+    const p=await go({});await p.mouse.move(600,400);await p.mouse.wheel(0,100);await p.waitForTimeout(500);assert.deepEqual(await p.evaluate(()=>[scrollY,location.hash]),[100,'']);
+    await p.click('nav a[href="#people"]');await p.waitForTimeout(900);assert(await p.evaluate(()=>scrollY)>1000,'the menu still works');assert.equal(await p.locator('.twin,.row ul+ul').count(),0,'skills are a plain list');await p.click('#home');await p.waitForTimeout(900);assert.equal(await p.evaluate(()=>scrollY),0,'the name goes back to the top');
+    const q=await go({viewport:{width:390,height:844},hasTouch:true,isMobile:true});assert.equal(await q.locator('#pause').count(),0);assert.equal(await q.locator('.twin,.row ul+ul').count(),0)});
+
+  await test('phone: sections have their final height before the scripts run, so shared links do not jump',async()=>{
+    for(const w of[320,390,430]){const o={viewport:{width:w,height:844},hasTouch:true,isMobile:true},tall=p=>p.evaluate(()=>[...document.querySelectorAll('.sec')].slice(0,-1).map(s=>s.offsetHeight));
+      const c=await b.newContext(o),p=await c.newPage();await p.route('**/phone.js*',()=>{});p.goto(base+'/').catch(()=>{});await p.waitForSelector('#contact');await p.waitForTimeout(500);const early=await tall(p);
+      const q=await open('/',o);await q.waitForSelector('.pic img');await q.waitForTimeout(300);assert.deepEqual(early,await tall(q),'at '+w)}});
+
+  await test('phone sideways: text keeps clear of the notch and the ship on every page',async()=>{
+    for(const u of['/','/projects/','/research/','/nowhere']){const c=await b.newContext({viewport:{width:844,height:390},hasTouch:true,isMobile:true}),p=await c.newPage(),s=await c.newCDPSession(p);await s.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:0,bottom:21,left:47,right:47}});await p.goto(base+u);await p.waitForTimeout(400);
+      const out=await p.evaluate(()=>{const end=Math.min(innerWidth-47,document.querySelector('.rail')?.getBoundingClientRect().left??1e4);return[...document.querySelectorAll('h1,h2,h3,p,dd,figure,.go,.full')].filter(e=>e.checkVisibility()&&!e.closest('.pics,.row,nav')).filter(e=>{const g=e.getBoundingClientRect();return g.left<46||g.right>end+1}).map(e=>e.textContent.trim().slice(0,20))});assert.deepEqual(out,[],u)}});
+
+  await test('printing does not reload the page, and shrinking the window still switches version',async()=>{
+    const p=await open('/#about');await ready(p);let loads=0;p.on('framenavigated',()=>loads++);const m='10mm';await p.pdf({format:'A4',margin:{top:m,bottom:m,left:m,right:m}});await p.waitForTimeout(800);assert.equal(loads,0);
+    await p.setViewportSize({width:700,height:800});await p.waitForSelector('html.phone')});
+
+  await test('coming straight back to a planet carries on its spin, and a closing panel lets clicks through',async()=>{
+    const c=await b.newContext({viewport:{width:1280,height:800}}),p=await c.newPage();await p.route('**/bodies.js*',async r=>{const x=await r.fetch();await r.fulfill({response:x,body:(await x.text()).replace('return{P,moons','window.P=P;return{P,moons')})});await p.goto(base+'/');await ready(p);
+    /* frames are run by hand, so a slow test machine can't blur the result */
+    const jump=await p.evaluate(async()=>{let frame,ms=performance.now();const raf=window.requestAnimationFrame;window.requestAnimationFrame=f=>f.name==='frame'?(frame=f,0):raf(f);while(!frame)await new Promise(r=>setTimeout(r,20));
+      const run=(n,gap)=>{for(;n;n--)frame(ms+=gap)},go=id=>new Promise(r=>{addEventListener('hashchange',r,{once:true});location.hash=id});
+      await go('about');run(24,50);await go('projects');run(8,50);const was=P[0].m.rotation.y;await go('about');run(1,1);const T=Math.PI*2,d=(((P[0].m.rotation.y-was)%T)+T)%T;window.requestAnimationFrame=raf;raf(frame);return Math.min(d,T-d)});
+    assert(jump<.1,'it jumped by '+jump);
+    assert.equal(await p.evaluate(()=>{const g=document.querySelector('#panel').getBoundingClientRect();document.querySelector('#close').click();return document.elementFromPoint(g.x+g.width/2,g.y+g.height/2).id}),'sky')});
+
+  await test('nothing is redrawn once everything is paused or still, and it wakes up again',async()=>{
+    for(const o of[{viewport:{width:1280,height:800}},{viewport:{width:390,height:844},hasTouch:true,isMobile:true}]){
+      const c=await b.newContext({...o,reducedMotion:'reduce'}),p=await c.newPage();await p.addInitScript(()=>{window.n=0;for(const k of['drawElements','drawArrays']){const f=WebGL2RenderingContext.prototype[k];WebGL2RenderingContext.prototype[k]=function(...a){n++;return f.apply(this,a)}}});await p.goto(base+'/');await ready(p);
+      const drawn=async()=>{const a=await p.evaluate(()=>n);await p.waitForTimeout(700);return await p.evaluate(()=>n)-a};let k=1;for(let i=0;i<30&&k;i++)k=await drawn();assert.equal(k,0,'still drawing');
+      if(o.isMobile)await p.evaluate(()=>document.getElementById('research').scrollIntoView({behavior:'instant'}));else await p.evaluate(()=>location.hash='people');assert(await drawn()>0,'asleep for good')}});
+
   await b.close();await flat.close();server.close();const f=results.filter(x=>!x).length;console.log(f?f+' failed':'all '+results.length+' passed');process.exit(f?1:0);
 })();
